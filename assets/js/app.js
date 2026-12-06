@@ -565,8 +565,8 @@
   }
 
   /* ---------- Page router (hash based: one page visible at a time) ---------- */
-  const PAGES = ['explorer', 'companies', 'calculator', 'faq', 'guide', 'methodology', 'contact'];
-  const DEFAULT_PAGE = 'explorer';
+  const PAGES = ['home', 'explorer', 'companies', 'calculator', 'faq', 'guide', 'methodology', 'contact'];
+  const DEFAULT_PAGE = 'home';
   let currentPage = null;
 
   function pageFromHash() {
@@ -734,7 +734,7 @@
       // Share data and helpers with other modules (companies comparison).
       window.Klaro = {
         funds, asOf, trackAvg: state.trackAvg,
-        TRACK_ORDER, trackRank, trackLabel, companyLogo,
+        TRACK_ORDER, trackRank, trackLabel, companyLogo, logoFile: (c) => COMPANY_LOGOS[c] || null,
         fmtPct, fmtDec, fmtMoney, ltr, NA, nf2, esc, openDetail,
       };
       document.dispatchEvent(new CustomEvent('klaro:data'));
