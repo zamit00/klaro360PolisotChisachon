@@ -565,12 +565,12 @@
   }
 
   /* ---------- Page router (hash based: one page visible at a time) ---------- */
-  const PAGES = ['home', 'explorer', 'companies', 'best-invest', 'calculator', 'faq', 'guide', 'methodology', 'contact'];
+  const PAGES = ['home', 'explorer', 'companies', 'policy', 'calculator', 'tools', 'stars', 'faq', 'guide', 'methodology', 'contact'];
   const DEFAULT_PAGE = 'home';
   let currentPage = null;
 
   function pageFromHash() {
-    const h = decodeURIComponent(location.hash.replace('#', ''));
+    const h = decodeURIComponent(location.hash.replace('#', '')).split('/')[0]; // "#tools/loan" → tools
     return PAGES.includes(h) ? h : null;
   }
 

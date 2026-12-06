@@ -50,8 +50,10 @@
       <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
         <a href="#explorer" class="is-active" aria-current="page">השוואת מסלולים</a>
         <a href="#companies">השוואת חברות</a>
-        <a href="#best-invest" dir="ltr">BEST INVEST</a>
+        <a href="#policy">פוליסת חיסכון</a>
+        <a href="#stars" class="nav-stars"><span class="nav-stars-ic" aria-hidden="true">✦</span>הכוכבים שלנו</a>
         <a href="#calculator">מחשבון תשואות</a>
+        <a href="#tools">מחשבונים</a>
         <a href="#faq">שאלות ותשובות</a>
         <a href="#guide">מדריך למוצר</a>
         <a href="#methodology">מתודולוגיה</a>
@@ -78,7 +80,7 @@
           <div class="home-card" aria-label="Klaro360 במספרים">
             <p class="home-card-q">איזה מסלול יהיה <strong>שלכם?</strong></p>
             <dl class="home-stats">
-              <div><dt>חברות ביטוח</dt><dd><bdi class="js-co-count">9</bdi></dd></div>
+              <div><dt>גופי השקעה</dt><dd><bdi class="js-body-count">14</bdi></dd></div>
               <div><dt>מסלולי השקעה</dt><dd><bdi class="js-fund-num">100+</bdi></dd></div>
               <div><dt>סוגי מסלולים</dt><dd><bdi class="js-track-count">18</bdi></dd></div>
             </dl>
@@ -88,13 +90,16 @@
       </div>
 
       <div class="container">
-        <div class="home-logos" aria-label="חברות הביטוח בהשוואה">
-          <ul class="home-logo-list" id="home-logos"></ul>
+        <div class="home-logos">
+          <p class="sr-only" id="home-logos-label">גופי ההשקעה בהשוואה</p>
+          <div class="marquee" aria-labelledby="home-logos-label">
+            <ul class="marquee-track" id="home-logos"></ul>
+          </div>
         </div>
 
         <div class="home-why">
-          <p class="home-eyebrow"><bdi class="js-co-count">9</bdi> חברות ביטוח מובילות. <span class="js-fund-count">למעלה מ-100</span> מסלולי השקעה.</p>
-          <h2>למה כדאי לחסוך בפוליסת חיסכון BEST INVEST?</h2>
+          <p class="home-eyebrow"><bdi class="js-body-count">14</bdi> גופי השקעה מובילים. <span class="js-fund-count">למעלה מ-100</span> מסלולי השקעה.</p>
+          <h2>למה כדאי לחסוך בפוליסת חיסכון?</h2>
           <ul class="home-features">
             <li class="feat" style="--c:#0EA5A4">
               <span class="feat-ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
@@ -411,31 +416,336 @@
       </div>
     </section>
 
-    <!-- BEST INVEST landing (Hachshara) -->
-    <section id="best-invest" class="calc best page-first" data-page="best-invest" aria-labelledby="best-title" hidden>
+    <!-- FINANCIAL CALCULATORS: future value · monthly deposit for a target · loan simulator (tools.js) -->
+    <section id="tools" class="tools page-first" data-page="tools" aria-labelledby="tools-title" hidden>
+      <div class="tl-stage">
+        <div class="container tl-top">
+          <div class="tl-top-copy">
+            <p class="tl-eyebrow">כלים לתכנון פיננסי</p>
+            <h2 id="tools-title">מחשבונים פיננסיים</h2>
+            <p class="tl-lead">ערך עתידי של חיסכון, הפקדה חודשית לסכום יעד וסימולטור הלוואה. התוצאות מתעדכנות מיד עם כל שינוי.</p>
+          </div>
+          <aside class="tl-top-cta" aria-label="ייעוץ אישי">
+            <span class="tl-top-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+            <p><b id="tl-cta-title">רוצים לדעת איזה מסלול מתאים לחיסכון שלכם?</b><span>שיחת ייעוץ אישית, בלי עלות ובלי התחייבות</span></p>
+            <button type="button" class="tl-btn" id="tl-cta" data-cta="fv">לשיחת ייעוץ ←</button>
+          </aside>
+        </div>
+
+        <div class="container">
+          <div class="tl-tabs" role="tablist" aria-label="בחירת מחשבון">
+            <button type="button" role="tab" id="tl-tab-fv" aria-controls="tl-panel-fv" aria-selected="true" data-calc="fv">
+              <span class="tl-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg></span>
+              <span class="tl-tab-txt"><b>ערך עתידי</b><small>כמה יצטבר החיסכון</small></span>
+            </button>
+            <button type="button" role="tab" id="tl-tab-goal" aria-controls="tl-panel-goal" aria-selected="false" tabindex="-1" data-calc="goal">
+              <span class="tl-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" class="fill"/></svg></span>
+              <span class="tl-tab-txt"><b>סכום יעד</b><small>כמה להפקיד בכל חודש</small></span>
+            </button>
+            <button type="button" role="tab" id="tl-tab-loan" aria-controls="tl-panel-loan" aria-selected="false" tabindex="-1" data-calc="loan">
+              <span class="tl-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18M7 15h4"/></svg></span>
+              <span class="tl-tab-txt"><b>סימולטור הלוואה</b><small>החזר חודשי ולוח סילוקין</small></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Future value -->
+      <div class="container tl-panel" role="tabpanel" id="tl-panel-fv" aria-labelledby="tl-tab-fv" tabindex="-1">
+        <div class="tl-body">
+          <form class="tl-card tl-inputs" novalidate onsubmit="return false" aria-labelledby="fv-form-title">
+            <div class="tl-card-head"><h3 class="tl-card-title" id="fv-form-title">נתוני החיסכון</h3><button type="button" class="tl-reset" data-reset="fv">איפוס</button></div>
+            <div class="tl-fields" data-fields="fv"></div>
+          </form>
+          <div class="tl-card tl-results">
+            <div class="tl-hero">
+              <div class="tl-hero-main" aria-live="polite">
+                <p class="tl-label" id="fv-label">ערך עתידי</p>
+                <p class="tl-big"><bdi dir="ltr" id="fv-big">₪0</bdi></p>
+                <p class="tl-sub" id="fv-summary"></p>
+              </div>
+              <dl class="tl-kpis" id="fv-kpis"></dl>
+            </div>
+            <div class="tl-chart-wrap">
+              <div class="calc-legend" aria-hidden="true"><span class="lg-value">שווי החיסכון</span><span class="lg-gain">רווח</span><span class="lg-dep">סך ההפקדות</span></div>
+              <div class="calc-chart tl-chart" id="fv-chart" tabindex="0" role="img" aria-label="גרף צמיחת החיסכון"></div>
+              <div class="calc-tip" id="fv-tip" hidden></div>
+            </div>
+            <div class="tl-insights" id="fv-insights"></div>
+          </div>
+        </div>
+        <div class="tl-more">
+          <div class="tl-notes">
+            <h4>איך זה מחושב?</h4>
+            <ul>
+              <li>הסכום החד-פעמי וההפקדה הראשונה מופקדים בתחילת התקופה, וכל הפקדה חודשית נוספת בתחילת החודש.</li>
+              <li>התשואה מחושבת בריבית דריבית חודשית: התשואה השנתית מחולקת ל-12.</li>
+              <li>דמי הניהול נגבים מהצבירה בכל חודש (דמי הניהול השנתיים מחולקים ל-12).</li>
+              <li><strong>עלות דמי הניהול</strong> היא ההפרש בין הצבירה בלי דמי ניהול לצבירה איתם. היא כוללת גם את התשואה שהייתה נצברת על הסכומים שנגבו.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly deposit for a target amount -->
+      <div class="container tl-panel" role="tabpanel" id="tl-panel-goal" aria-labelledby="tl-tab-goal" tabindex="-1" hidden>
+        <div class="tl-body">
+          <form class="tl-card tl-inputs" novalidate onsubmit="return false" aria-labelledby="goal-form-title">
+            <div class="tl-card-head"><h3 class="tl-card-title" id="goal-form-title">היעד שלכם</h3><button type="button" class="tl-reset" data-reset="goal">איפוס</button></div>
+            <div class="tl-fields" data-fields="goal"></div>
+          </form>
+          <div class="tl-card tl-results">
+            <div class="tl-hero">
+              <div class="tl-hero-main" aria-live="polite">
+                <p class="tl-label">הפקדה חודשית נדרשת</p>
+                <p class="tl-big"><bdi dir="ltr" id="goal-big">₪0</bdi></p>
+                <p class="tl-sub" id="goal-summary"></p>
+              </div>
+              <dl class="tl-kpis" id="goal-kpis"></dl>
+            </div>
+            <div class="tl-chart-wrap">
+              <div class="calc-legend" aria-hidden="true"><span class="lg-value">שווי החיסכון</span><span class="lg-gain">רווח</span><span class="lg-dep">סך ההפקדות</span><span class="lg-target">סכום היעד</span></div>
+              <div class="calc-chart tl-chart" id="goal-chart" tabindex="0" role="img" aria-label="גרף הדרך לסכום היעד"></div>
+              <div class="calc-tip" id="goal-tip" hidden></div>
+            </div>
+            <div class="tl-insights" id="goal-insights"></div>
+          </div>
+        </div>
+        <div class="tl-more">
+          <div class="tl-notes">
+            <h4>איך זה מחושב?</h4>
+            <ul>
+              <li>הסכום הקיים צובר תשואה מתחילת התקופה. ההפקדות החודשיות מופקדות בסוף כל חודש.</li>
+              <li>התשואה נטו לחודש היא התשואה השנתית פחות דמי הניהול השנתיים, מחולקת ל-12.</li>
+              <li>ההפקדה החודשית מחושבת בנוסחת ערך עתידי של סדרת תשלומים, ומעוגלת כלפי מעלה לשקל שלם.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loan simulator -->
+      <div class="container tl-panel" role="tabpanel" id="tl-panel-loan" aria-labelledby="tl-tab-loan" tabindex="-1" hidden>
+        <div class="tl-body">
+          <form class="tl-card tl-inputs" novalidate onsubmit="return false" aria-labelledby="loan-form-title">
+            <div class="tl-card-head"><h3 class="tl-card-title" id="loan-form-title">פרטי ההלוואה</h3><button type="button" class="tl-reset" data-reset="loan">איפוס</button></div>
+            <div class="tl-fields" data-fields="loan"></div>
+          </form>
+          <div class="tl-card tl-results">
+            <div class="tl-hero">
+              <div class="tl-hero-main" aria-live="polite">
+                <p class="tl-label">החזר חודשי קבוע</p>
+                <p class="tl-big"><bdi dir="ltr" id="loan-big">₪0</bdi></p>
+                <p class="tl-sub" id="loan-summary"></p>
+              </div>
+              <dl class="tl-kpis" id="loan-kpis"></dl>
+            </div>
+            <div class="tl-loan-viz">
+              <figure class="tl-donut" id="loan-donut" aria-label="חלוקת התשלומים בין קרן לריבית"></figure>
+              <div class="tl-chart-wrap">
+                <div class="calc-legend" aria-hidden="true"><span class="lg-principal">קרן</span><span class="lg-interest">ריבית</span><span class="lg-note" id="loan-chart-unit">לפי שנה</span></div>
+                <div class="calc-chart tl-chart tl-bars" id="loan-chart" tabindex="0" role="img" aria-label="תשלומי קרן וריבית לפי שנה"></div>
+                <div class="calc-tip" id="loan-tip" hidden></div>
+              </div>
+            </div>
+            <div class="tl-insights" id="loan-insights"></div>
+          </div>
+        </div>
+        <div class="tl-card tl-sched">
+          <div class="tl-sched-head">
+            <h3 class="tl-card-title" id="sched-title">לוח סילוקין</h3>
+            <div class="tl-sched-tools">
+              <div class="calc-seg tl-seg" role="radiogroup" aria-label="תצוגת לוח הסילוקין">
+                <label><input type="radio" name="sched-view" value="year" checked><span>שנתי</span></label>
+                <label><input type="radio" name="sched-view" value="month"><span>חודשי</span></label>
+              </div>
+              <button type="button" class="tl-ghost" id="sched-csv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>הורדה לאקסל (CSV)</button>
+            </div>
+          </div>
+          <div class="tl-table-wrap" id="sched-wrap" tabindex="0" role="region" aria-labelledby="sched-title">
+            <table class="tl-table">
+              <thead><tr><th scope="col" id="sched-col">שנה</th><th scope="col">תשלום</th><th scope="col">קרן</th><th scope="col">ריבית</th><th scope="col">יתרת קרן</th></tr></thead>
+              <tbody id="sched-body"></tbody>
+              <tfoot id="sched-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+        <div class="tl-more">
+          <div class="tl-notes">
+            <h4>איך זה מחושב?</h4>
+            <ul>
+              <li>ההחזר החודשי מחושב בשיטת שפיצר (החזר חודשי קבוע): <bdi dir="ltr">M = P·r·(1+r)ⁿ / ((1+r)ⁿ − 1)</bdi>. כאן P הוא הקרן, r הריבית החודשית (הריבית השנתית חלקי 12) ו-n מספר התשלומים.</li>
+              <li>בתקופת דחיית התשלומים (גרייס) הריבית מצטרפת לקרן מדי חודש, וההחזרים מחושבים על הקרן המוגדלת.</li>
+              <li>סך הריבית הוא סך כל התשלומים פחות סכום ההלוואה המקורי, ולכן הוא כולל גם את הריבית שנצברה בתקופת הדחייה.</li>
+              <li>החישוב לא כולל הצמדה למדד, עמלות או ביטוחים.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="container tl-disclaimer">המחשבונים מיועדים להמחשה בלבד, ומבוססים על הנתונים שהוזנו ועל הנחה של תשואה וריבית קבועות. הם לא מהווים ייעוץ השקעות, ייעוץ פנסיוני או הצעה לקבלת אשראי. התוצאות לפני מס.</p>
+    </section>
+
+    <!-- OUR STARS — "Breakout Index": the policies that broke away from the market average (stars.js) -->
+    <section id="stars" class="stars page-first" data-page="stars" aria-labelledby="stars-title" hidden>
+      <div class="st-sky" aria-hidden="true"></div>
+
+      <!-- 1. Hook + controls -->
+      <div class="container st-hero">
+        <div class="st-hero-copy">
+          <p class="st-eyebrow"><span class="st-eyebrow-star" aria-hidden="true">✦</span> מדד הבריחה · Breakout Index</p>
+          <h2 id="stars-title" class="st-title">אל תתפשרו על הממוצע.<br class="st-br"> <span class="st-grad">הכירו את הפוליסות שברחו קדימה.</span></h2>
+          <p class="st-hook" id="st-hook" aria-live="polite"></p>
+        </div>
+
+        <div class="st-controls">
+          <div class="st-control">
+            <p class="st-control-label" id="st-track-label"><span>1</span>בחרו מסלול השקעה</p>
+            <div class="st-pills" id="st-tracks" role="radiogroup" aria-labelledby="st-track-label"></div>
+          </div>
+        </div>
+        <div class="st-control-row">
+          <div class="st-control st-control-period">
+            <p class="st-control-label" id="st-period-label"><span>2</span>בחרו טווח זמן</p>
+            <div class="st-seg" id="st-periods" role="radiogroup" aria-labelledby="st-period-label">
+              <label><input type="radio" name="st-period" value="12"><span>12 חודשים</span></label>
+              <label><input type="radio" name="st-period" value="36" checked><span>3 שנים</span></label>
+              <label><input type="radio" name="st-period" value="60"><span>5 שנים</span></label>
+            </div>
+          </div>
+          <div class="st-control st-amount">
+            <p class="st-control-label"><span>3</span><label for="st-amount">כמה הייתם משקיעים?</label></p>
+            <div class="st-amount-row">
+              <div class="st-amount-input"><input id="st-amount" type="text" inputmode="numeric" autocomplete="off" value="250,000"><span aria-hidden="true">₪</span></div>
+              <input id="st-amount-range" class="st-range" type="range" min="50000" max="2000000" step="10000" value="250000" aria-label="סכום השקעה: מחוון, מ-50 אלף עד 2 מיליון שקלים">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 2. The compass (market average) beside the breakout zone -->
+      <div class="container st-main">
+        <aside class="st-compass" aria-labelledby="st-avg-label">
+          <p class="st-compass-kicker">המצפן</p>
+          <p class="st-compass-label" id="st-avg-label">ממוצע השוק</p>
+          <p class="st-compass-num"><bdi dir="ltr" id="st-avg">—</bdi></p>
+          <p class="st-compass-meta" id="st-avg-meta"></p>
+          <div class="st-swarm-wrap">
+            <p class="st-swarm-cap">כל נקודה היא מסלול</p>
+            <div class="st-swarm" id="st-swarm" role="img" aria-label="פיזור התשואות במסלול"></div>
+            <p class="st-swarm-key" aria-hidden="true"><span><i class="k-herd"></i>השוק</span><span><i class="k-avg"></i>ממוצע</span><span><i class="k-star"></i>כוכבים</span></p>
+          </div>
+        </aside>
+        <div class="st-zone">
+          <div class="st-zone-head">
+            <div class="st-zone-titles">
+              <h3 class="st-h3" id="st-zone-title">אזור הבריחה</h3>
+              <p class="st-zone-sub" id="st-zone-sub"></p>
+            </div>
+            <div class="st-miss" aria-live="polite">
+              <span class="st-miss-txt" id="st-miss-label">נשארתם בממוצע? פספסתם</span>
+              <b class="st-miss-num"><bdi dir="ltr" id="st-miss">—</bdi></b>
+              <button type="button" class="st-miss-btn" data-st-lead>לבדיקת הפוליסה שלי ←</button>
+            </div>
+          </div>
+          <div class="st-cards" id="st-cards"></div>
+        </div>
+      </div>
+
+      <!-- 3. The race -->
+      <div class="container st-race">
+        <div class="st-panel">
+          <div class="st-panel-head">
+            <div>
+              <h3 class="st-h3">המרוץ והבריחה</h3>
+              <p class="st-zone-sub" id="st-race-sub">כולם יוצאים מאותה נקודה. רק חלק מגיעים רחוק.</p>
+            </div>
+            <div class="st-legend" aria-hidden="true"><span class="lg-st-star">הכוכבים</span><span class="lg-st-avg">ממוצע השוק</span><span class="lg-st-herd">שאר השוק</span></div>
+          </div>
+          <div class="st-chart-wrap">
+            <div class="st-chart" id="st-chart" tabindex="0" role="img" aria-label="גרף המרוץ: תשואה מצטברת לאורך התקופה"></div>
+            <div class="st-tip" id="st-tip" hidden></div>
+          </div>
+          <p class="st-fine" id="st-race-note"></p>
+        </div>
+      </div>
+
+      <!-- 4. FOMO calculator + 5. lead form -->
+      <div class="container st-bottom">
+        <div class="st-panel st-fomo">
+          <h3 class="st-h3">מחשבון ההחמצה: הסיכום שלכם</h3>
+          <p class="st-zone-sub" id="st-fomo-sub"></p>
+          <dl class="st-fomo-out" aria-live="polite">
+            <div class="o-avg"><dt>אם הייתם בממוצע השוק</dt><dd><bdi dir="ltr" id="st-o-avg">—</bdi></dd></div>
+            <div class="o-star"><dt id="st-o-star-label">אם הייתם בכוכב #1</dt><dd><bdi dir="ltr" id="st-o-star">—</bdi></dd></div>
+            <div class="o-alpha"><dt>הרווח העודף שפספסתם</dt><dd><bdi dir="ltr" id="st-o-alpha">—</bdi></dd></div>
+          </dl>
+          <button type="button" class="st-link" data-st-amount>שינוי סכום ההשקעה ↑</button>
+          <button type="button" class="st-btn st-btn-ghost" data-st-lead>רוצים לבדוק אם הפוליסה שלכם בצד הנכון של הממוצע? ←</button>
+        </div>
+
+        <div class="st-panel st-lead" id="st-lead" tabindex="-1">
+          <span class="st-lead-badge">בדיקת תיק ללא עלות</span>
+          <h3 class="st-h3">איפה הפוליסה שלכם עומדת ביחס לכוכבים?</h3>
+          <p class="st-lead-promise">נבדוק עבורכם תוך 24 שעות את התשואה נטו, אחרי דמי הניהול שלכם, מול המובילות בשוק. בלי עלות ובלי התחייבות.</p>
+          <form id="st-form" novalidate>
+            <p class="st-interest" id="st-interest" hidden></p>
+            <div class="st-field">
+              <label for="st-name">שם מלא</label>
+              <input id="st-name" name="name" type="text" autocomplete="name" aria-describedby="st-name-err" required>
+              <p class="st-err" id="st-name-err" aria-live="polite"></p>
+            </div>
+            <div class="st-field">
+              <label for="st-phone">טלפון</label>
+              <input id="st-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" aria-describedby="st-phone-err" required>
+              <p class="st-err" id="st-phone-err" aria-live="polite"></p>
+            </div>
+            <div class="st-field">
+              <label for="st-company">החברה שבה מתנהלת הפוליסה שלי היום <small>(לא חובה)</small></label>
+              <select id="st-company" name="company"><option value="">בחרו חברה</option></select>
+            </div>
+            <label class="st-consent"><input type="checkbox" id="st-consent" aria-describedby="st-consent-err"> אני מאשר/ת שיחזרו אליי בנוגע לבדיקה</label>
+            <p class="st-err" id="st-consent-err" aria-live="polite"></p>
+            <button type="submit" class="st-btn st-btn-gold">בדקו לי את הפוליסה ←</button>
+            <p class="st-fine">השליחה פותחת וואטסאפ עם הודעה מוכנה. הפרטים לא נשמרים באתר.</p>
+          </form>
+          <div class="st-done" id="st-done" hidden tabindex="-1">
+            <p class="st-done-ic" aria-hidden="true">✦</p>
+            <p class="st-done-t">תודה! ההודעה מוכנה בוואטסאפ.</p>
+            <p class="st-fine">אם החלון לא נפתח, <a id="st-wa-again" href="#" target="_blank" rel="noopener">לחצו כאן</a>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <p class="st-disclaimer" id="st-disclaimer"></p>
+      </div>
+    </section>
+
+    <!-- SAVINGS POLICY landing: always features the single best return in the market -->
+    <section id="policy" class="calc best page-first" data-page="policy" aria-labelledby="best-title" hidden>
       <div class="best-hero">
         <div class="container best-grid">
           <div class="best-copy">
-            <span class="calc-logo best-logo"><img src="assets/logos/hachshara-logo.png" alt="הכשרה ביטוח ופיננסים" width="158" height="41"></span>
-            <p class="best-kicker">פוליסת החיסכון BEST INVEST של הכשרה</p>
-            <h2 id="best-title" class="best-h">מסלול <span id="best-track">מניות בניהול מיטב</span> השיג תשואה מצטברת של <mark class="best-mark"><bdi dir="ltr" id="best-ret">—</bdi></mark> <span id="best-period">בחמש השנים האחרונות</span></h2>
+            <span class="calc-logo best-logo" id="pol-logo"></span>
+            <p class="best-kicker" id="pol-kicker">התשואה הגבוהה ביותר בפוליסות החיסכון</p>
+            <h2 id="best-title" class="best-h">מסלול <span id="best-track">—</span> השיג תשואה מצטברת של <mark class="best-mark"><bdi dir="ltr" id="best-ret">—</bdi></mark> <span id="best-period"></span></h2>
             <p class="best-src" id="best-src"></p>
-            <p class="best-sub">עוברים מפיקדון לפוליסת חיסכון!</p>
+            <p class="best-sub" id="pol-sub">התשואה הגבוהה ביותר מבין כל מסלולי פוליסות החיסכון בישראל</p>
             <div class="home-actions">
-              <button type="button" class="home-btn home-btn-red" id="best-join">אני רוצה להצטרף<span class="home-btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>
-              <a class="home-btn" href="#calculator">למחשבון המלא<span class="home-btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+              <button type="button" class="home-btn home-btn-brand" id="best-join">אני רוצה להצטרף<span class="home-btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>
+              <a class="home-btn" href="#explorer">להשוואת כל המסלולים<span class="home-btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
             </div>
           </div>
 
           <div class="best-widget">
-            <h3 class="bw-title" id="bw-title">מה הכסף שלך יכול לעשות ב-BEST INVEST?</h3>
+            <h3 class="bw-title" id="bw-title">מה הכסף שלך יכול לעשות?</h3>
             <form class="bw-form" id="bw-form" novalidate>
               <div class="calc-money bw-amount"><input id="bw-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="סכום השקעה" aria-label="סכום השקעה חד-פעמי" aria-describedby="bw-result"><span aria-hidden="true">₪</span></div>
               <button type="submit" class="bw-go">ספרו לי!</button>
             </form>
             <div class="bw-selects">
               <label class="bw-select"><span>מסלול</span><select id="bw-track"></select></label>
-              <label class="bw-select"><span>מנהל השקעות</span><select id="bw-sub"></select></label>
+              <label class="bw-select"><span id="bw-sub-label">תת-מסלול</span><select id="bw-sub"></select></label>
             </div>
             <p class="bw-result" id="bw-result" aria-live="polite"></p>
             <div class="bw-chart-wrap">
@@ -454,15 +764,15 @@
           </div>
         </div>
 
-        <nav class="container best-tabs" aria-label="עוד על BEST INVEST">
-          <a href="#faq" class="is-first"><strong>למה BEST INVEST</strong><span>שאלות ותשובות על הפוליסה</span></a>
-          <a href="#calculator"><strong>גופי ההשקעות</strong><span><bdi id="best-mgr-count">6</bdi> גופי השקעות מובילים</span></a>
-          <a href="#calculator"><strong>מסלולי השקעה</strong><span id="best-fund-count">יותר מ-20!</span></a>
+        <nav class="container best-tabs" aria-label="עוד על פוליסות חיסכון">
+          <a href="#guide" class="is-first"><strong>למה פוליסת חיסכון</strong><span>כל מה שכדאי לדעת על המוצר</span></a>
+          <a href="#companies"><strong>גופי השקעה</strong><span><bdi class="js-body-count">14</bdi> גופי השקעה בהשוואה</span></a>
+          <a href="#explorer"><strong>מסלולי השקעה</strong><span class="js-fund-count">למעלה מ-100</span></a>
           <a href="#contact"><strong>ייעוץ אישי</strong><span>נחזור אליכם בהקדם</span></a>
         </nav>
       </div>
       <div class="container">
-        <p class="best-disclaimer">עמוד זה מציג נתוני עבר של מסלולי הכשרה חברה לביטוח בע״מ כפי שפורסמו במערכת ביטוח-נט של רשות שוק ההון, לצורכי המחשה בלבד. הוא אינו מהווה הצעה, התחייבות או ייעוץ השקעות. תשואות עבר אינן מעידות על תשואות עתידיות.</p>
+        <p class="best-disclaimer" id="pol-disclaimer"></p>
       </div>
     </section>
 
@@ -841,7 +1151,9 @@
   <script src="assets/js/companies.js"></script>
   <script src="assets/js/growth.js"></script>
   <script src="assets/js/calculator.js"></script>
-  <script src="assets/js/best-invest.js"></script>
+  <script src="assets/js/tools.js"></script>
+  <script src="assets/js/stars.js"></script>
+  <script src="assets/js/policy.js"></script>
   <script src="assets/js/home.js"></script>
 </body>
 </html>

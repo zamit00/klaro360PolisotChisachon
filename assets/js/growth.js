@@ -120,7 +120,7 @@
     const bars = sim.actual && H >= 230;          // monthly-return strip only for real monthly data
     const barsH = bars ? Math.round(Math.max(44, Math.min(68, H * 0.17))) : 0;
     const PAD = { t: 18, r: W < 480 ? 10 : 14, b: 26, l: 0 };
-    const vals = pts.flatMap((p) => [p.value, p.deposits]);
+    const vals = pts.flatMap((p) => [p.value, p.deposits]).concat(sim.target ? [sim.target] : []);
     const hi = Math.max(...vals), lo = Math.min(...vals);
     const fromZero = lo <= hi * 0.35;             // growth from little: show the whole story from ₪0
     const yd = niceDomain(fromZero ? 0 : lo - (hi - lo) * 0.15, hi + (hi - lo) * 0.1, H < 300 ? 4 : 5);
@@ -135,7 +135,7 @@
       const bw = Math.max(3, Math.min(22, ((plot.x1 - plot.x0) / (pts.length - 1)) * 0.5));
       barGeo = { top, bottom, mid, bw, by: (r) => mid - (r / amp) * (barsH / 2 - 2) };
     }
-    return { W, H, PAD, plot, x, y, yd, bars: barGeo, pts };
+    return { W, H, PAD, plot, x, y, yd, bars: barGeo, pts, target: sim.target || 0 };
   }
 
   /* ---------- chart: drawing ---------- */
@@ -211,13 +211,19 @@
     const last = pts[pts.length - 1];
     const ex = g.x(last.i).toFixed(1), ey = g.y(last.value).toFixed(1);
     const hasDeposits = pts.some((p) => p.deposits !== pts[0].deposits) || pts[0].deposits > 0;
+    let target = '';
+    if (g.target) { // optional goal line, labelled at the start of the period
+      const ty = g.y(g.target).toFixed(1), txt = `יעד ${money(g.target)}`, w = textWidth(txt, 12) + 18;
+      target = `<g class="c-target"><line x1="${plot.x0}" x2="${plot.x1}" y1="${ty}" y2="${ty}"/>
+        <g transform="translate(${(plot.x0 + 8).toFixed(1)},${(+ty - 11).toFixed(1)})"><rect width="${w.toFixed(1)}" height="22" rx="11"/><text x="${(w / 2).toFixed(1)}" y="15" text-anchor="middle">${esc(txt)}</text></g></g>`;
+    }
     return `<svg class="${animate && !reducedMotion() ? 'is-anim' : ''}" width="${g.W}" height="${g.H}" viewBox="0 0 ${g.W} ${g.H}" direction="ltr" aria-hidden="true">
       <defs>
-        <linearGradient id="${id('gain')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BA0C2F" stop-opacity=".34"/><stop offset="1" stop-color="#BA0C2F" stop-opacity=".10"/></linearGradient>
-        <linearGradient id="${id('val')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BA0C2F" stop-opacity=".08"/><stop offset="1" stop-color="#BA0C2F" stop-opacity="0"/></linearGradient>
+        <linearGradient id="${id('gain')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h-red,#BA0C2F)" stop-opacity=".34"/><stop offset="1" style="stop-color:var(--h-red,#BA0C2F)" stop-opacity=".10"/></linearGradient>
+        <linearGradient id="${id('val')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h-red,#BA0C2F)" stop-opacity=".08"/><stop offset="1" style="stop-color:var(--h-red,#BA0C2F)" stop-opacity="0"/></linearGradient>
         <pattern id="${id('hatch')}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F4F0F1"/><line x1="0" y1="0" x2="0" y2="7" stroke="#E4DCDF" stroke-width="2.5"/></pattern>
         <clipPath id="${id('reveal')}"><rect class="c-reveal" x="0" y="0" width="${g.W}" height="${g.H}"/></clipPath>
-        <filter id="${id('shadow')}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#5E0618" flood-opacity=".35"/></filter>
+        <filter id="${id('shadow')}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" style="flood-color:var(--h-red-900,#5E0618)" flood-opacity=".35"/></filter>
       </defs>
       ${grid}
       <g clip-path="url(#${id('reveal')})">
@@ -228,6 +234,7 @@
         <path class="c-val-line" d="${valueLine}"/>
         ${bars}
       </g>
+      ${target}
       ${xl}
       <g class="c-end">
         <circle class="c-end-halo" cx="${ex}" cy="${ey}" r="11"/>
@@ -260,7 +267,7 @@
       box.innerHTML = chartSvg(geo, uid, animate);
       drawnSize = `${W}x${H}`;
       if (barsLegend) barsLegend.hidden = !geo.bars;
-      box.setAttribute('aria-label', `גרף: הפקדות של ${money(sim.deposits)} צמחו ל-${money(sim.fv)} במשך ${PERIOD_LABEL[sim.months]}. אפשר לעבור בין החודשים עם מקשי החצים.`);
+      box.setAttribute('aria-label', sim.ariaLabel || `גרף: הפקדות של ${money(sim.deposits)} צמחו ל-${money(sim.fv)} במשך ${PERIOD_LABEL[sim.months]}. אפשר לעבור בין החודשים עם מקשי החצים.`);
       if (hover >= 0) show(hover);
     }
 
@@ -278,7 +285,8 @@
       svg.classList.add('is-hovering');
 
       const gain = p.value - p.deposits;
-      tip.innerHTML = `<b>${idx === 0 ? 'תחילת התקופה' : 'סוף ' + esc(ymFull(p.ym))}</b>
+      const head = sim.tipTitle ? sim.tipTitle(p, idx) : (idx === 0 ? 'תחילת התקופה' : 'סוף ' + esc(ymFull(p.ym)));
+      tip.innerHTML = `<b>${head}</b>
         <span class="tr"><i class="tv"></i>שווי<em>${ltr(money(p.value))}</em></span>
         <span class="tr"><i class="td"></i>הפקדות<em>${ltr(money(p.deposits))}</em></span>
         <span class="tr tr-sum"><i class="tg"></i>רווח<em class="${gain >= 0 ? 'up' : 'down'}">${ltr(signedMoney(gain))}</em></span>
@@ -347,7 +355,7 @@
 
   window.KlaroGrowth = {
     PERIOD_KEY, PERIOD_LABEL, MONTHS_FULL,
-    money, signedMoney, pct, ltr, esc, parseMoney, ymFull, reducedMotion,
+    money, signedMoney, pct, ltr, esc, parseMoney, ymFull, ymAdd, reducedMotion,
     managerOf, managerName, ret, hasPeriod, formatMoneyInput,
     simulate, createCounter, createChart,
   };

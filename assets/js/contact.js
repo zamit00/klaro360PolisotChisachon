@@ -137,6 +137,9 @@
     $('#cf-new').addEventListener('click', () => resetForm(form));
   }
 
-  window.KlaroContact = { prefill };
+  /** Public: a WhatsApp link for a ready-made message (used by other lead forms on the site). */
+  const whatsappUrl = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+  window.KlaroContact = { prefill, whatsappUrl, isPhone, normalizePhone };
   document.addEventListener('DOMContentLoaded', init);
 })();
