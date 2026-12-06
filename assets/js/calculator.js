@@ -8,175 +8,313 @@
   const MAX_LUMP = 50000000;
   const MAX_MONTHLY = 1000000;
   const MANAGERS = ['אלטשולר שחם', 'אנליסט', 'ילין לפידות', 'מיטב', 'מור'];
-  const HEB_MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+  const MONTHS_SHORT = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+  const MONTHS_FULL = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   const PERIOD_KEY = { 12: 'y12', 36: 'y36', 60: 'y60' };
   const PERIOD_LABEL = { 12: 'שנה', 36: '3 שנים', 60: '5 שנים' };
+  const PERIOD_FOR = { 12: 'לשנה', 36: 'ל-3 שנים', 60: 'ל-5 שנים' };
+  const PREFERRED_TRACK = 'כללי';
 
   const $ = (s, c = document) => c.querySelector(s);
   let K, funds = [], byTrack = new Map();
-  const st = { mode: 'both', lump: 100000, monthly: 1000, track: '', fundId: '', period: 12, sim: null, shownFv: 0 };
+  const st = { mode: 'both', lump: 100000, monthly: 1000, track: '', fundId: '', period: 12, sim: null, shownFv: 0, geo: null, hover: -1 };
 
   /* ---------- formatting ---------- */
   const nf0 = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
   const nf2 = new Intl.NumberFormat('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (v) => '₪' + nf0.format(Math.round(v));
-  const compact = (v) => v >= 1e6 ? '₪' + (v / 1e6).toLocaleString('he-IL', { maximumFractionDigits: 1 }) + 'M'
-    : v >= 1e3 ? '₪' + Math.round(v / 1e3) + 'K' : '₪' + Math.round(v);
-  const ltr = (s, cls = '') => `<bdi dir="ltr" class="${cls}">${s}</bdi>`;
+  const money = (v) => (v < 0 ? '-' : '') + '₪' + nf0.format(Math.round(Math.abs(v)));
+  const signedMoney = (v) => (v >= 0 ? '+' : '') + money(v);
+  const pct = (v) => (v > 0 ? '+' : '') + nf2.format(v) + '%';
+  const axisMoney = (v) => {
+    const a = Math.abs(v);
+    if (a >= 1e6) return '₪' + (v / 1e6).toLocaleString('he-IL', { maximumFractionDigits: a >= 1e7 ? 0 : 2 }) + 'M';
+    if (a >= 1e3) return '₪' + (v / 1e3).toLocaleString('he-IL', { maximumFractionDigits: a >= 1e5 ? 0 : 1 }) + 'K';
+    return '₪' + Math.round(v);
+  };
+  const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const parseMoney = (s) => { const n = parseInt(String(s).replace(/[^\d]/g, ''), 10); return Number.isFinite(n) ? n : 0; };
   const ymAdd = (ym, delta) => { let y = Math.floor(ym / 100), m = (ym % 100) - 1 + delta; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y * 100 + m + 1; };
-  const ymLabel = (ym) => `${HEB_MONTHS[(ym % 100) - 1]} ${String(Math.floor(ym / 100)).slice(2)}`;
+  const ymShort = (ym) => `${MONTHS_SHORT[(ym % 100) - 1]} ${String(Math.floor(ym / 100)).slice(2)}`;
+  const ymFull = (ym) => `${MONTHS_FULL[(ym % 100) - 1]} ${Math.floor(ym / 100)}`;
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-noMotion');
 
-  function managerOf(f) {
-    const m = MANAGERS.find((x) => f.name.includes(x));
-    return m ? `בניהול ${m}` : 'ניהול הכשרה';
-  }
+  const managerOf = (f) => { const m = MANAGERS.find((x) => f.name.includes(x)); return m ? `בניהול ${m}` : 'ניהול הכשרה'; };
+  const ret = (f, p = st.period) => f[PERIOD_KEY[p]];
+  const hasPeriod = (f, p = st.period) => ret(f, p) !== null && ret(f, p) !== undefined;
+  const currentFund = () => funds.find((x) => x.id === st.fundId);
 
   /* ---------- simulation ---------- */
   function simulate(f, months, lump, monthly) {
-    const R = f[PERIOD_KEY[months]];
+    const R = ret(f, months);
     if (R === null || R === undefined) return null;
-    let rates;
-    if (months === 12 && f.monthly.length >= 12) {
-      rates = f.monthly.slice(-12).map((m) => m.val / 100); // actual monthly returns, chronological
-    } else {
-      const r = Math.pow(1 + R / 100, 1 / months) - 1;
-      rates = new Array(months).fill(r);
-    }
+    const actual = months === 12 && f.monthly.length >= 12;
+    const rates = actual
+      ? f.monthly.slice(-12).map((m) => m.val / 100) // actual monthly returns, chronological
+      : new Array(months).fill(Math.pow(1 + R / 100, 1 / months) - 1);
     const startYm = ymAdd(K.asOf, -(months - 1)); // first month of the period
     let value = lump, deposits = lump;
-    const points = [{ i: 0, ym: ymAdd(startYm, -1), value, deposits, label: 'תחילת התקופה' }];
+    const points = [{ i: 0, ym: ymAdd(startYm, -1), value, deposits, rate: null }];
     rates.forEach((r, i) => {
       value += monthly; deposits += monthly;   // deposit at the start of the month
       value *= 1 + r;                           // grow through the month
-      const ym = ymAdd(startYm, i);
-      points.push({ i: i + 1, ym, value, deposits, label: ymLabel(ym) });
+      points.push({ i: i + 1, ym: ymAdd(startYm, i), value, deposits, rate: r * 100 });
     });
-    return { fv: value, deposits, profit: value - deposits, roi: deposits ? (value - deposits) / deposits * 100 : 0, trackReturn: R, points, months };
+    return { fv: value, deposits, profit: value - deposits, roi: deposits ? (value - deposits) / deposits * 100 : 0, trackReturn: R, points, months, actual };
   }
 
-  /* ---------- chart ---------- */
-  // Geometry follows the container: a compact viewBox on phones keeps the labels readable.
-  let W = 720, H = 330, PAD = { l: 70, r: 18, t: 22, b: 40 }, compactChart = false;
-  function setGeometry() {
-    const w = $('#calc-chart')?.clientWidth || Math.min(720, window.innerWidth - 64); // hidden page → estimate from viewport
-    compactChart = w < 560;
-    if (compactChart) { W = 380; H = 280; PAD = { l: 50, r: 12, t: 18, b: 34 }; }
-    else { W = 720; H = 330; PAD = { l: 70, r: 18, t: 22, b: 40 }; }
+  /* ---------- chart: scale helpers ---------- */
+  function niceStep(span, count) {
+    const raw = span / Math.max(1, count);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / mag;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
   }
-
-  function chartSvg(sim) {
-    const pts = sim.points;
-    const maxV = Math.max(...pts.map((p) => Math.max(p.value, p.deposits))) * 1.06;
-    const minV = Math.min(0, ...pts.map((p) => p.value));
-    const x = (i) => PAD.l + (i / (pts.length - 1)) * (W - PAD.l - PAD.r);
-    const y = (v) => PAD.t + (1 - (v - minV) / (maxV - minV)) * (H - PAD.t - PAD.b);
-    const line = (key) => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p[key]).toFixed(1)}`).join(' ');
-    const area = (key) => `${line(key)} L${x(pts.length - 1).toFixed(1)} ${y(minV).toFixed(1)} L${x(0).toFixed(1)} ${y(minV).toFixed(1)} Z`;
-
-    let grid = '';
-    for (let k = 0; k <= 4; k++) {
-      const v = minV + ((maxV - minV) * k) / 4;
-      grid += `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="cg"/>` +
-        `<text x="${PAD.l - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="ct">${compact(v)}</text>`;
+  function niceDomain(lo, hi, count) {
+    if (hi <= lo) hi = lo + 1;
+    const step = niceStep(hi - lo, count);
+    const min = Math.floor(lo / step) * step, max = Math.ceil(hi / step) * step;
+    const ticks = [];
+    for (let v = min; v <= max + step / 2; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
+    return { min, max, ticks };
+  }
+  // Monotone cubic interpolation (Fritsch–Carlson): smooth, never overshoots the data.
+  function monotonePath(xs, ys) {
+    const n = xs.length;
+    if (n < 3) return linePath(xs, ys);
+    const dx = [], m = [], t = new Array(n);
+    for (let i = 0; i < n - 1; i++) { dx[i] = xs[i + 1] - xs[i]; m[i] = (ys[i + 1] - ys[i]) / dx[i]; }
+    t[0] = m[0]; t[n - 1] = m[n - 2];
+    for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+    let d = `M${xs[0].toFixed(1)},${ys[0].toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h = dx[i] / 3;
+      d += `C${(xs[i] + h).toFixed(1)},${(ys[i] + t[i] * h).toFixed(1)} ${(xs[i + 1] - h).toFixed(1)},${(ys[i + 1] - t[i + 1] * h).toFixed(1)} ${xs[i + 1].toFixed(1)},${ys[i + 1].toFixed(1)}`;
     }
-    const step = compactChart
-      ? (pts.length > 40 ? 24 : pts.length > 20 ? 12 : 4)
-      : (pts.length > 40 ? 12 : pts.length > 20 ? 6 : 2);
-    let xt = '';
-    pts.forEach((p, i) => {
-      if (i === 0 || i % step !== 0) return;
-      xt += `<text x="${x(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" class="ct">${esc(ymLabel(p.ym))}</text>`;
-    });
+    return d;
+  }
+  function linePath(xs, ys) { return xs.map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(''); }
+  const textWidth = (s, px) => s.length * px * 0.6;
+
+  /* ---------- chart: geometry ---------- */
+  function geometry(sim, W, H) {
+    const pts = sim.points;
+    const bars = sim.actual && H >= 230;          // monthly-return strip only for real monthly data
+    const barsH = bars ? Math.round(Math.max(44, Math.min(68, H * 0.17))) : 0;
+    const PAD = { t: 18, r: W < 480 ? 10 : 14, b: 26, l: 0 };
+    const vals = pts.flatMap((p) => [p.value, p.deposits]);
+    const hi = Math.max(...vals), lo = Math.min(...vals);
+    const fromZero = lo <= hi * 0.35;             // growth from little: show the whole story from ₪0
+    const yd = niceDomain(fromZero ? 0 : lo - (hi - lo) * 0.15, hi + (hi - lo) * 0.1, H < 300 ? 4 : 5);
+    PAD.l = Math.ceil(Math.max(...yd.ticks.map((v) => textWidth(axisMoney(v), 12))) + 14);
+    const plot = { x0: PAD.l, x1: W - PAD.r, y0: PAD.t, y1: H - PAD.b - (bars ? barsH + 16 : 0) };
+    const x = (i) => plot.x0 + (i / (pts.length - 1)) * (plot.x1 - plot.x0);
+    const y = (v) => plot.y1 - ((v - yd.min) / (yd.max - yd.min)) * (plot.y1 - plot.y0);
+    let barGeo = null;
+    if (bars) {
+      const amp = Math.max(0.5, ...pts.slice(1).map((p) => Math.abs(p.rate)));
+      const top = plot.y1 + 16, bottom = top + barsH, mid = top + barsH / 2;
+      const bw = Math.max(3, Math.min(22, ((plot.x1 - plot.x0) / (pts.length - 1)) * 0.5));
+      barGeo = { top, bottom, mid, bw, by: (r) => mid - (r / amp) * (barsH / 2 - 2) };
+    }
+    return { W, H, PAD, plot, x, y, yd, bars: barGeo, pts };
+  }
+
+  /* ---------- chart: drawing ---------- */
+  function xLabels(g) {
+    const pts = g.pts, out = [];
+    const maxLabels = Math.max(2, Math.floor((g.plot.x1 - g.plot.x0) / 66));
+    if (pts.length <= 13) {
+      const step = Math.ceil((pts.length - 1) / maxLabels);
+      for (let i = pts.length - 1; i >= 1; i -= step) out.push({ i, t: ymShort(pts[i].ym) });
+    } else {
+      // long periods: one label per January (year boundary), thinned to fit
+      const jans = pts.filter((p) => p.ym % 100 === 1 && p.i > 0);
+      const step = Math.ceil(jans.length / maxLabels);
+      jans.forEach((p, k) => { if (k % step === 0) out.push({ i: p.i, t: String(Math.floor(p.ym / 100)) }); });
+    }
+    return out;
+  }
+
+  function endLabels(g) {
+    const last = g.pts[g.pts.length - 1];
+    const xEnd = g.x(last.i);
+    const up = last.value >= last.deposits;
+    const items = [
+      { cls: 'c-pill-val', text: money(last.value), y: g.y(last.value) + (up ? -18 : 18) },
+      { cls: 'c-pill-dep', text: money(last.deposits), y: g.y(last.deposits) + (up ? 18 : -18) },
+    ];
+    const gap = 26; // keep the two pills from overlapping
+    if (Math.abs(items[0].y - items[1].y) < gap) {
+      const midY = (items[0].y + items[1].y) / 2;
+      items[0].y = midY + (up ? -gap / 2 : gap / 2); items[1].y = midY + (up ? gap / 2 : -gap / 2);
+    }
+    return items.map((it) => {
+      const w = textWidth(it.text, 12) + 18;
+      const cy = Math.max(g.plot.y0 + 11, Math.min(g.plot.y1 - 11, it.y));
+      return `<g class="c-pill ${it.cls}" transform="translate(${(xEnd - w - 12).toFixed(1)},${(cy - 11).toFixed(1)})">
+        <rect width="${w.toFixed(1)}" height="22" rx="11"/><text x="${(w / 2).toFixed(1)}" y="15" text-anchor="middle">${esc(it.text)}</text></g>`;
+    }).join('');
+  }
+
+  function chartSvg(g, animate) {
+    const pts = g.pts, { plot } = g;
+    const xs = pts.map((p) => g.x(p.i));
+    const vY = pts.map((p) => g.y(p.value)), dY = pts.map((p) => g.y(p.deposits));
+    const valueLine = monotonePath(xs, vY);
+    const depLine = linePath(xs, dY);
+    const base = g.y(g.yd.min).toFixed(1), xa = xs[0].toFixed(1), xb = xs[xs.length - 1].toFixed(1);
+    const depArea = `${depLine}L${xb},${base}L${xa},${base}Z`;
+    const valueArea = `${valueLine}L${xb},${base}L${xa},${base}Z`;
+    const gainBand = valueLine + xs.map((x, i) => [x, dY[i]]).reverse().map(([x, yy]) => `L${x.toFixed(1)},${yy.toFixed(1)}`).join('') + 'Z';
+
+    const grid = g.yd.ticks.map((v) => {
+      const yy = g.y(v).toFixed(1);
+      return `<line class="cg${v === g.yd.min ? ' cg-base' : ''}" x1="${plot.x0}" x2="${plot.x1}" y1="${yy}" y2="${yy}"/>` +
+        `<text class="ct" x="${plot.x0 - 10}" y="${(+yy + 4).toFixed(1)}" text-anchor="end">${esc(axisMoney(v))}</text>`;
+    }).join('');
+    const xl = xLabels(g).map(({ i, t }) => {
+      const xx = g.x(i).toFixed(1);
+      const yTick = g.bars ? g.bars.bottom : plot.y1;
+      return `<line class="c-tick" x1="${xx}" x2="${xx}" y1="${yTick}" y2="${yTick + 4}"/><text class="ct" x="${xx}" y="${g.H - 7}" text-anchor="middle">${esc(t)}</text>`;
+    }).join('');
+
+    let bars = '';
+    if (g.bars) {
+      const b = g.bars;
+      bars = `<g class="c-bars">
+        <text class="ct ct-cap" x="${plot.x0}" y="${(b.top - 4).toFixed(1)}">תשואה חודשית</text>
+        <line class="c-bars-zero" x1="${plot.x0}" x2="${plot.x1}" y1="${b.mid.toFixed(1)}" y2="${b.mid.toFixed(1)}"/>
+        ${pts.slice(1).map((p) => {
+          const yy = b.by(p.rate), top = Math.min(yy, b.mid), h = Math.max(1, Math.abs(yy - b.mid));
+          return `<rect class="c-bar ${p.rate >= 0 ? 'is-up' : 'is-down'}" data-i="${p.i}" x="${(g.x(p.i) - b.bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${b.bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`;
+        }).join('')}
+      </g>`;
+    }
     const last = pts[pts.length - 1];
-    return `<svg class="${compactChart ? 'is-compact' : ''}" viewBox="0 0 ${W} ${H}" direction="ltr" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    const ex = g.x(last.i).toFixed(1), ey = g.y(last.value).toFixed(1);
+    return `<svg class="${animate && !reducedMotion() ? 'is-anim' : ''}" width="${g.W}" height="${g.H}" viewBox="0 0 ${g.W} ${g.H}" direction="ltr" aria-hidden="true">
       <defs>
-        <linearGradient id="calcGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#BA0C2F" stop-opacity=".32"/>
-          <stop offset="100%" stop-color="#BA0C2F" stop-opacity="0"/>
-        </linearGradient>
+        <linearGradient id="calcGain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BA0C2F" stop-opacity=".34"/><stop offset="1" stop-color="#BA0C2F" stop-opacity=".10"/></linearGradient>
+        <linearGradient id="calcVal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BA0C2F" stop-opacity=".08"/><stop offset="1" stop-color="#BA0C2F" stop-opacity="0"/></linearGradient>
+        <pattern id="calcHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F4F0F1"/><line x1="0" y1="0" x2="0" y2="7" stroke="#E4DCDF" stroke-width="2.5"/></pattern>
+        <clipPath id="calcReveal"><rect class="c-reveal" x="0" y="0" width="${g.W}" height="${g.H}"/></clipPath>
+        <filter id="calcShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#5E0618" flood-opacity=".35"/></filter>
       </defs>
-      ${grid}${xt}
-      <path d="${area('deposits')}" class="c-dep-area"/>
-      <path d="${area('value')}" fill="url(#calcGrad)" class="c-val-area"/>
-      <path d="${line('deposits')}" class="c-dep-line"/>
-      <path d="${line('value')}" class="c-val-line" pathLength="1"/>
-      <circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(last.value).toFixed(1)}" r="6" class="c-end"/>
-      <g class="c-hover" hidden>
-        <line class="c-guide" y1="${PAD.t}" y2="${H - PAD.b}"/>
-        <circle class="c-dot-dep" r="5"/><circle class="c-dot-val" r="6"/>
+      ${grid}
+      <g clip-path="url(#calcReveal)">
+        <path class="c-val-area" d="${valueArea}" fill="url(#calcVal)"/>
+        <path class="c-dep-area" d="${depArea}" fill="url(#calcHatch)"/>
+        <path class="c-gain" d="${gainBand}" fill="url(#calcGain)"/>
+        <path class="c-dep-line" d="${depLine}"/>
+        <path class="c-val-line" d="${valueLine}"/>
+        ${bars}
       </g>
-      <rect class="c-hit" x="${PAD.l}" y="${PAD.t}" width="${W - PAD.l - PAD.r}" height="${H - PAD.t - PAD.b}"/>
+      ${xl}
+      <g class="c-end">
+        <circle class="c-end-halo" cx="${ex}" cy="${ey}" r="11"/>
+        <circle class="c-end-dot" cx="${ex}" cy="${ey}" r="5"/>
+        ${endLabels(g)}
+      </g>
+      <g class="c-hover" visibility="hidden">
+        <line class="c-guide" y1="${plot.y0 - 4}" y2="${g.bars ? g.bars.bottom : plot.y1}"/>
+        <circle class="c-dot-dep" r="4.5"/><circle class="c-dot-val" r="6" filter="url(#calcShadow)"/>
+      </g>
     </svg>`;
   }
 
-  function drawChart(sim) {
-    const box = $('#calc-chart');
-    setGeometry();
-    box.innerHTML = chartSvg(sim);
-    box.setAttribute('aria-label', `גרף: הפקדות של ${money(sim.deposits)} צמחו ל-${money(sim.fv)} במשך ${PERIOD_LABEL[sim.months]}`);
-    box.dataset.idx = '';
+  function drawChart(animate) {
+    const box = $('#calc-chart'), sim = st.sim;
+    if (!box || !sim) return;
+    const W = Math.floor(box.clientWidth), H = Math.floor(box.clientHeight);
+    if (W < 50 || H < 50) return; // hidden page: the resize observer draws it once visible
+    st.geo = geometry(sim, W, H);
+    box.innerHTML = chartSvg(st.geo, animate);
+    box.dataset.size = `${W}x${H}`;
+    $('#calc-lg-bars').hidden = !st.geo.bars;
+    box.setAttribute('aria-label', `גרף: הפקדות של ${money(sim.deposits)} צמחו ל-${money(sim.fv)} במשך ${PERIOD_LABEL[sim.months]}. אפשר לעבור בין החודשים עם מקשי החצים.`);
+    if (st.hover >= 0) showPoint(st.hover);
   }
 
+  /* ---------- chart: interaction ---------- */
   function showPoint(idx) {
-    const sim = st.sim; if (!sim) return;
-    const box = $('#calc-chart'), svg = box.querySelector('svg'), tip = $('#calc-tip');
-    const pts = sim.points;
-    idx = Math.max(0, Math.min(pts.length - 1, idx));
-    box.dataset.idx = idx;
-    const maxV = Math.max(...pts.map((p) => Math.max(p.value, p.deposits))) * 1.06;
-    const minV = Math.min(0, ...pts.map((p) => p.value));
-    const x = PAD.l + (idx / (pts.length - 1)) * (W - PAD.l - PAD.r);
-    const y = (v) => PAD.t + (1 - (v - minV) / (maxV - minV)) * (H - PAD.t - PAD.b);
-    const p = pts[idx];
-    const g = svg.querySelector('.c-hover'); g.removeAttribute('hidden');
-    g.querySelector('.c-guide').setAttribute('x1', x); g.querySelector('.c-guide').setAttribute('x2', x);
-    const dv = g.querySelector('.c-dot-val'); dv.setAttribute('cx', x); dv.setAttribute('cy', y(p.value));
-    const dd = g.querySelector('.c-dot-dep'); dd.setAttribute('cx', x); dd.setAttribute('cy', y(p.deposits));
-    tip.innerHTML = `<b>${esc(p.label)}</b>
-      <span><i class="tv"></i>שווי ${ltr(money(p.value))}</span>
-      <span><i class="td"></i>הפקדות ${ltr(money(p.deposits))}</span>
-      <span class="${p.value >= p.deposits ? 'calc-pos' : 'calc-neg'}">רווח ${ltr(money(p.value - p.deposits))}</span>`;
+    const g = st.geo, sim = st.sim;
+    const svg = $('#calc-chart svg');
+    if (!g || !sim || !svg) return;
+    idx = Math.max(0, Math.min(g.pts.length - 1, idx));
+    st.hover = idx;
+    const p = g.pts[idx], x = g.x(idx);
+    const h = svg.querySelector('.c-hover'); h.setAttribute('visibility', 'visible');
+    const guide = h.querySelector('.c-guide'); guide.setAttribute('x1', x); guide.setAttribute('x2', x);
+    const dv = h.querySelector('.c-dot-val'); dv.setAttribute('cx', x); dv.setAttribute('cy', g.y(p.value));
+    const dd = h.querySelector('.c-dot-dep'); dd.setAttribute('cx', x); dd.setAttribute('cy', g.y(p.deposits));
+    svg.querySelectorAll('.c-bar').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.i) === idx));
+    svg.classList.add('is-hovering');
+
+    const gain = p.value - p.deposits;
+    const tip = $('#calc-tip');
+    tip.innerHTML = `<b>${idx === 0 ? 'תחילת התקופה' : 'סוף ' + esc(ymFull(p.ym))}</b>
+      <span class="tr"><i class="tv"></i>שווי<em>${ltr(money(p.value))}</em></span>
+      <span class="tr"><i class="td"></i>הפקדות<em>${ltr(money(p.deposits))}</em></span>
+      <span class="tr tr-sum"><i class="tg"></i>רווח<em class="${gain >= 0 ? 'up' : 'down'}">${ltr(signedMoney(gain))}</em></span>
+      ${p.rate !== null && sim.actual ? `<span class="tr tr-rate">תשואה בחודש<em class="${p.rate >= 0 ? 'up' : 'down'}">${ltr(pct(p.rate))}</em></span>` : ''}`;
     tip.hidden = false;
-    // position tooltip in CSS pixels
-    const rect = svg.getBoundingClientRect(), wrap = box.parentElement.getBoundingClientRect();
-    const scale = rect.width / W;
-    const px = rect.left - wrap.left + x * scale, py = rect.top - wrap.top + y(p.value) * scale;
-    const tw = tip.offsetWidth;
-    let left = px - tw / 2;
-    left = Math.max(4, Math.min(wrap.width - tw - 4, left));
-    tip.style.left = left + 'px';
-    tip.style.top = Math.max(4, py - tip.offsetHeight - 14) + 'px';
+    const box = $('#calc-chart'), wrap = box.parentElement;
+    const offX = box.offsetLeft, offY = box.offsetTop;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    // keep the tooltip beside the crosshair, flipping sides near the edge
+    let left = offX + x + 16;
+    if (left + tw > wrap.clientWidth - 4) left = offX + x - tw - 16;
+    left = Math.max(4, left);
+    const top = Math.max(offY + 2, Math.min(offY + g.plot.y1 - th, offY + g.y(p.value) - th / 2));
+    tip.style.left = `${left}px`; tip.style.top = `${top}px`;
   }
 
   function hidePoint() {
-    const g = $('#calc-chart svg .c-hover'); if (g) g.setAttribute('hidden', '');
+    st.hover = -1;
+    const svg = $('#calc-chart svg');
+    if (svg) {
+      svg.querySelector('.c-hover')?.setAttribute('visibility', 'hidden');
+      svg.classList.remove('is-hovering');
+      svg.querySelectorAll('.c-bar.is-active').forEach((b) => b.classList.remove('is-active'));
+    }
     $('#calc-tip').hidden = true;
   }
 
   function initChartEvents() {
     const box = $('#calc-chart');
     const idxFromEvent = (e) => {
-      const svg = box.querySelector('svg'); if (!svg || !st.sim) return 0;
-      const r = svg.getBoundingClientRect();
-      const sx = ((e.clientX - r.left) / r.width) * W;
-      const t = (sx - PAD.l) / (W - PAD.l - PAD.r);
-      return Math.round(t * (st.sim.points.length - 1));
+      const g = st.geo; if (!g) return 0;
+      const r = box.getBoundingClientRect();
+      const t = (e.clientX - r.left - g.plot.x0) / (g.plot.x1 - g.plot.x0);
+      return Math.round(t * (g.pts.length - 1));
     };
     box.addEventListener('pointermove', (e) => showPoint(idxFromEvent(e)));
     box.addEventListener('pointerdown', (e) => showPoint(idxFromEvent(e)));
     box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hidePoint(); });
     box.addEventListener('keydown', (e) => {
-      if (!st.sim) return;
-      const cur = box.dataset.idx === '' ? st.sim.points.length - 1 : Number(box.dataset.idx);
-      const map = { ArrowLeft: -1, ArrowRight: 1, Home: -Infinity, End: Infinity };
-      if (!(e.key in map)) { if (e.key === 'Escape') hidePoint(); return; }
+      if (!st.geo) return;
+      const n = st.geo.pts.length - 1;
+      const cur = st.hover < 0 ? n : st.hover;
+      const next = { ArrowLeft: cur - 1, ArrowRight: cur + 1, Home: 0, End: n }[e.key]; // time runs left → right
+      if (next === undefined) { if (e.key === 'Escape') hidePoint(); return; }
       e.preventDefault();
-      // chart axis runs left→right in time
-      showPoint(map[e.key] === -Infinity ? 0 : map[e.key] === Infinity ? st.sim.points.length - 1 : cur + map[e.key]);
+      showPoint(next);
     });
     box.addEventListener('blur', hidePoint);
+    // Redraw at the real pixel size whenever the box changes (window resize, page shown, a11y text size).
+    if ('ResizeObserver' in window) {
+      let raf = 0;
+      new ResizeObserver(() => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const size = `${Math.floor(box.clientWidth)}x${Math.floor(box.clientHeight)}`;
+          if (size !== box.dataset.size) drawChart(!box.dataset.size);
+        });
+      }).observe(box);
+    } else {
+      window.addEventListener('resize', () => drawChart(false), { passive: true });
+    }
   }
 
   /* ---------- animated number ---------- */
@@ -185,9 +323,7 @@
     const el = $('#calc-fv');
     const from = st.shownFv;
     cancelAnimationFrame(anim);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-noMotion')) {
-      el.textContent = money(to); st.shownFv = to; return;
-    }
+    if (reducedMotion()) { el.textContent = money(to); st.shownFv = to; return; }
     const t0 = performance.now(), dur = 650;
     const tick = (t) => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -203,9 +339,14 @@
     const lump = st.mode === 'monthly' ? 0 : parseMoney($('#calc-lump').value);
     const monthly = st.mode === 'lump' ? 0 : parseMoney($('#calc-monthly').value);
     let ok = true;
-    const setErr = (id, msg) => { $('#' + id + '-err').textContent = msg; $('#' + id).closest('.calc-field').classList.toggle('has-error', !!msg); if (msg) ok = false; };
-    setErr('calc-lump', st.mode !== 'monthly' && lump <= 0 ? 'נא להזין סכום חד-פעמי' : lump > MAX_LUMP ? `הסכום המרבי הוא ${money(MAX_LUMP)}` : '');
-    setErr('calc-monthly', st.mode !== 'lump' && monthly <= 0 ? 'נא להזין הפקדה חודשית' : monthly > MAX_MONTHLY ? `הסכום המרבי הוא ${money(MAX_MONTHLY)}` : '');
+    const setErr = (id, msg) => {
+      $('#' + id + '-err').textContent = msg;
+      $('#' + id).closest('.calc-field').classList.toggle('has-error', !!msg);
+      $('#' + id).setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (msg) ok = false;
+    };
+    setErr('calc-lump', st.mode !== 'monthly' && lump <= 0 ? 'נא להזין סכום' : lump > MAX_LUMP ? `עד ${money(MAX_LUMP)}` : '');
+    setErr('calc-monthly', st.mode !== 'lump' && monthly <= 0 ? 'נא להזין סכום' : monthly > MAX_MONTHLY ? `עד ${money(MAX_MONTHLY)}` : '');
     st.lump = lump; st.monthly = monthly;
     return ok;
   }
@@ -221,84 +362,61 @@
   function applyMode() {
     $('#calc-lump-field').hidden = st.mode === 'monthly';
     $('#calc-monthly-field').hidden = st.mode === 'lump';
+    $('.calc-amounts').classList.toggle('is-single', st.mode !== 'both');
   }
 
-  function fillTracks() {
-    byTrack = new Map();
-    funds.forEach((f) => { if (!byTrack.has(f.track)) byTrack.set(f.track, []); byTrack.get(f.track).push(f); });
+  const fundsOf = (track) => (byTrack.get(track) || []).slice()
+    .sort((a, b) => (hasPeriod(b) ? ret(b) : -Infinity) - (hasPeriod(a) ? ret(a) : -Infinity));
+  const trackHasPeriod = (track) => (byTrack.get(track) || []).some((f) => hasPeriod(f));
+
+  /** Rebuild the track and sub-track selects for the current period, keeping exactly one valid fund selected. */
+  function syncSelectors() {
+    const notes = [];
     const tracks = [...byTrack.keys()].sort((a, b) => K.trackRank(a) - K.trackRank(b));
-    $('#calc-track').innerHTML = tracks.map((t) => {
-      const n = byTrack.get(t).length;
-      return `<option value="${esc(t)}">${esc(K.trackLabel(t))}${n > 1 ? ` · ${n} תתי-מסלולים` : ''}</option>`;
-    }).join('');
-    st.track = tracks.includes('כללי') ? 'כללי' : tracks[0];
-    $('#calc-track').value = st.track;
-  }
-
-  function fillSubs() {
-    const list = (byTrack.get(st.track) || []).slice().sort((a, b) => (b.y12 ?? -1) - (a.y12 ?? -1));
-    if (!list.find((f) => f.id === st.fundId)) st.fundId = list[0]?.id || '';
-    $('#calc-sub-field').hidden = list.length < 2;
-    $('#calc-subs').innerHTML = list.map((f) => `
-      <label class="calc-sub">
-        <input type="radio" name="sub" value="${esc(f.id)}" ${f.id === st.fundId ? 'checked' : ''}>
-        <span><b>${esc(managerOf(f))}</b><small>קופה ${ltr(esc(f.id))} · שנה ${ltr((f.y12 > 0 ? '+' : '') + nf2.format(f.y12) + '%')}</small></span>
-      </label>`).join('');
-  }
-
-  function syncPeriods() {
-    const f = funds.find((x) => x.id === st.fundId);
-    let note = '';
-    document.querySelectorAll('#calc-period input').forEach((inp) => {
-      const m = Number(inp.value);
-      const has = f && f[PERIOD_KEY[m]] !== null;
-      inp.disabled = !has;
-      inp.closest('label').title = has ? '' : 'למסלול זה אין עדיין נתונים לתקופה זו';
-    });
-    if (f && f[PERIOD_KEY[st.period]] === null) {
-      st.period = [60, 36, 12].find((m) => m < st.period && f[PERIOD_KEY[m]] !== null) || 12;
-      note = 'המסלול צעיר מהתקופה שנבחרה, ולכן הוצגה התקופה הארוכה ביותר שיש לה נתונים.';
+    if (!trackHasPeriod(st.track)) {
+      const prev = st.track;
+      st.track = trackHasPeriod(PREFERRED_TRACK) ? PREFERRED_TRACK : tracks.find(trackHasPeriod);
+      notes.push(`למסלול ${K.trackLabel(prev)} אין עדיין נתונים ${PERIOD_FOR[st.period]}, ולכן מוצג מסלול ${K.trackLabel(st.track)}.`);
     }
-    document.querySelectorAll('#calc-period input').forEach((inp) => { inp.checked = Number(inp.value) === st.period; });
-    const missing = [36, 60].filter((m) => f && f[PERIOD_KEY[m]] === null).map((m) => PERIOD_LABEL[m]);
-    $('#calc-period-hint').textContent = note || (missing.length ? `למסלול זה אין עדיין נתונים ל${missing.join(' ול')}.` : '');
+    $('#calc-track').innerHTML = tracks.map((t) => {
+      const ok = trackHasPeriod(t);
+      return `<option value="${esc(t)}"${ok ? '' : ' disabled'}>${esc(K.trackLabel(t))}${ok ? '' : ` (אין נתון ${PERIOD_FOR[st.period]})`}</option>`;
+    }).join('');
+    $('#calc-track').value = st.track;
+
+    const list = fundsOf(st.track);
+    const firstOk = list.find((f) => hasPeriod(f));
+    const cur = list.find((f) => f.id === st.fundId);
+    if (!cur || !hasPeriod(cur)) {
+      if (cur) notes.push(`לתת-המסלול ${managerOf(cur)} אין עדיין נתונים ${PERIOD_FOR[st.period]}, ולכן נבחר תת-המסלול ${managerOf(firstOk)}.`);
+      st.fundId = firstOk.id;
+    }
+    $('#calc-sub').disabled = list.length < 2; // a single sub-track is selected automatically
+    $('#calc-sub').innerHTML = list.map((f) => {
+      const ok = hasPeriod(f);
+      return `<option value="${esc(f.id)}"${ok ? '' : ' disabled'}>${esc(managerOf(f))} · ${ok ? `‎${pct(ret(f))}‎` : 'אין נתון לתקופה'}</option>`;
+    }).join('');
+    $('#calc-sub').value = st.fundId;
+    $('#calc-note').textContent = notes.join(' ');
   }
 
   /* ---------- render ---------- */
-  function render() {
-    if (!readAmounts()) { $('#calc-summary').textContent = 'נא להשלים את פרטי ההפקדה'; return; }
-    const f = funds.find((x) => x.id === st.fundId);
+  function render(animate = true) {
+    if (!readAmounts()) { $('#calc-summary').textContent = 'נא להשלים את סכומי ההפקדה'; return; }
+    const f = currentFund();
     if (!f) return;
     const sim = simulate(f, st.period, st.lump, st.monthly);
     if (!sim) return;
     st.sim = sim;
     animateFv(sim.fv);
-    $('#calc-summary').innerHTML = `${esc(K.trackLabel(f.track))} · ${esc(managerOf(f))} · ${PERIOD_LABEL[st.period]}`;
-    $('#calc-deposits').innerHTML = ltr(money(sim.deposits));
-    $('#calc-profit').innerHTML = ltr((sim.profit >= 0 ? '+' : '') + money(sim.profit));
-    $('#calc-roi').innerHTML = ltr((sim.roi >= 0 ? '+' : '') + nf2.format(sim.roi) + '%');
-    $('#calc-trackret').innerHTML = ltr((sim.trackReturn >= 0 ? '+' : '') + nf2.format(sim.trackReturn) + '%');
-    ['calc-profit', 'calc-roi'].forEach((id) => { $('#' + id).className = sim.profit >= 0 ? 'calc-pos' : 'calc-neg'; });
+    $('#calc-summary').textContent = `${K.trackLabel(f.track)} · ${managerOf(f)} · קופה ${f.id} · ${PERIOD_LABEL[st.period]}`;
+    const setKpi = (id, html, cls = '') => { const el = $('#' + id); el.innerHTML = html; el.className = cls; };
+    setKpi('calc-deposits', ltr(money(sim.deposits)));
+    setKpi('calc-profit', ltr(signedMoney(sim.profit)), sim.profit >= 0 ? 'calc-pos' : 'calc-neg');
+    setKpi('calc-roi', ltr(pct(sim.roi)), sim.roi >= 0 ? 'calc-pos' : 'calc-neg');
+    setKpi('calc-trackret', ltr(pct(sim.trackReturn)));
     hidePoint();
-    drawChart(sim);
-    renderCompare();
-  }
-
-  function renderCompare() {
-    const list = byTrack.get(st.track) || [];
-    const box = $('#calc-compare');
-    if (list.length < 2) { box.hidden = true; return; }
-    const rows = list.map((f) => ({ f, sim: simulate(f, st.period, st.lump, st.monthly) }))
-      .sort((a, b) => (b.sim ? b.sim.fv : -1) - (a.sim ? a.sim.fv : -1));
-    const max = Math.max(...rows.map((r) => (r.sim ? r.sim.fv : 0)));
-    const min = Math.min(...rows.filter((r) => r.sim).map((r) => r.sim.deposits));
-    box.hidden = false;
-    $('#calc-compare-list').innerHTML = rows.map(({ f, sim }) => `
-      <button type="button" class="cmp-row${f.id === st.fundId ? ' is-current' : ''}" data-fund="${esc(f.id)}" ${sim ? '' : 'disabled'}>
-        <span class="cmp-name">${esc(managerOf(f))}</span>
-        <span class="cmp-bar"><span style="width:${sim ? Math.max(4, ((sim.fv - min * 0.9) / (max - min * 0.9)) * 100) : 0}%"></span></span>
-        <span class="cmp-val">${sim ? ltr(money(sim.fv)) : 'אין נתון לתקופה'}</span>
-      </button>`).join('');
+    drawChart(animate);
   }
 
   /* ---------- wiring ---------- */
@@ -307,55 +425,43 @@
     if (!K || !$('#calculator')) return;
     funds = K.funds.filter((f) => f.company === COMPANY && f.y12 !== null);
     if (!funds.length) return;
-    $('#calc-asof').textContent = (() => { const m = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']; return `${m[(K.asOf % 100) - 1]} ${Math.floor(K.asOf / 100)}`; })();
-    fillTracks(); fillSubs(); syncPeriods(); applyMode();
+    byTrack = new Map();
+    funds.forEach((f) => { if (!byTrack.has(f.track)) byTrack.set(f.track, []); byTrack.get(f.track).push(f); });
+    st.track = byTrack.has(PREFERRED_TRACK) ? PREFERRED_TRACK : [...byTrack.keys()][0];
+    $('#calc-asof').textContent = ymFull(K.asOf);
+    syncSelectors(); applyMode();
 
     const form = $('#calc-form');
     form.addEventListener('input', (e) => {
-      if (e.target.matches('#calc-lump, #calc-monthly')) { formatInput(e.target); render(); }
+      if (e.target.matches('#calc-lump, #calc-monthly')) { formatInput(e.target); render(false); }
     });
     form.addEventListener('change', (e) => {
       const t = e.target;
-      if (t.name === 'mode') { st.mode = t.value; applyMode(); render(); }
-      else if (t.id === 'calc-track') { st.track = t.value; st.fundId = ''; fillSubs(); syncPeriods(); render(); }
-      else if (t.name === 'sub') { st.fundId = t.value; syncPeriods(); render(); }
-      else if (t.name === 'period') { st.period = Number(t.value); syncPeriods(); render(); }
-    });
-    form.addEventListener('click', (e) => {
-      const b = e.target.closest('.calc-presets button');
-      if (!b) return;
-      const input = $('#' + b.parentElement.dataset.target);
-      input.value = nf0.format(Number(b.dataset.v));
-      render();
-    });
-    $('#calc-compare-list').addEventListener('click', (e) => {
-      const r = e.target.closest('[data-fund]');
-      if (!r) return;
-      st.fundId = r.dataset.fund;
-      fillSubs(); syncPeriods(); render();
+      if (t.name === 'period') { st.period = Number(t.value); syncSelectors(); render(); }
+      else if (t.id === 'calc-track') { st.track = t.value; st.fundId = ''; syncSelectors(); render(); }
+      else if (t.id === 'calc-sub') { st.fundId = t.value; $('#calc-note').textContent = ''; render(); }
+      else if (t.name === 'mode') { st.mode = t.value; applyMode(); render(); }
     });
     $('#calc-cta').addEventListener('click', () => {
-      const f = funds.find((x) => x.id === st.fundId);
+      const f = currentFund();
       const parts = [
-        `הגעתי ממחשבון התשואות ואשמח לשמוע על פוליסת חיסכון בהכשרה.`,
+        'הגעתי ממחשבון התשואות ואשמח לשמוע על פוליסת חיסכון בהכשרה.',
         f && `מסלול: ${K.trackLabel(f.track)} (${managerOf(f)}, קופה ${f.id})`,
         st.lump && `סכום חד-פעמי: ${money(st.lump)}`,
         st.monthly && `הפקדה חודשית: ${money(st.monthly)}`,
       ].filter(Boolean);
       window.KlaroContact?.prefill({ topic: 'פתיחת פוליסת חיסכון חדשה', message: parts.join('\n') });
     });
+    // "How is it calculated?" scrolls within the page without going through the hash router.
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-calc-how]');
+      if (!a) return;
+      e.preventDefault();
+      const notes = $('#calc-how');
+      notes.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      notes.focus({ preventScroll: true });
+    });
     initChartEvents();
-    let resizeRaf = 0;
-    window.addEventListener('resize', () => {
-      cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => {
-        const box = $('#calc-chart');
-        const wasCompact = compactChart;
-        setGeometry();
-        if (st.sim && wasCompact !== compactChart) { hidePoint(); drawChart(st.sim); return; }
-        if (!$('#calc-tip').hidden && box.dataset.idx !== '') showPoint(Number(box.dataset.idx));
-      });
-    }, { passive: true });
     render();
   }
 

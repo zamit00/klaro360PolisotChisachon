@@ -51,6 +51,7 @@
         <a href="#explorer" class="is-active" aria-current="page">השוואת מסלולים</a>
         <a href="#companies">השוואת חברות</a>
         <a href="#calculator">מחשבון תשואות</a>
+        <a href="#faq">שאלות ותשובות</a>
         <a href="#guide">מדריך למוצר</a>
         <a href="#methodology">מתודולוגיה</a>
         <a href="#contact" class="btn btn-primary btn-sm">לייעוץ</a>
@@ -231,100 +232,94 @@
 
     <!-- CALCULATOR (Hachshara) -->
     <section id="calculator" class="calc page-first" data-page="calculator" hidden>
-      <div class="calc-hero">
-        <div class="container calc-hero-inner">
-          <div class="calc-brand">
-            <span class="calc-logo"><img src="assets/logos/hachshara-logo.png" alt="הכשרה ביטוח ופיננסים"></span>
-          </div>
-          <div class="calc-hero-copy">
-            <p class="calc-eyebrow">פוליסות חיסכון · הכשרה ביטוח ופיננסים</p>
+      <div class="calc-stage">
+        <div class="container calc-top">
+          <span class="calc-logo"><img src="assets/logos/hachshara-logo.png" alt="הכשרה ביטוח ופיננסים" width="158" height="41"></span>
+          <div class="calc-top-copy">
             <h2>מחשבון תשואות</h2>
-            <p>כמה הייתם צוברים היום, אילו הייתם מפקידים בפוליסת החיסכון של הכשרה לפני שנה, 3 שנים או 5 שנים?</p>
+            <p>כמה הייתם צוברים היום, אילו הייתם מפקידים בפוליסת החיסכון של הכשרה בתחילת התקופה?</p>
+          </div>
+        </div>
+
+        <div class="container calc-body">
+          <form class="calc-card calc-inputs" id="calc-form" novalidate onsubmit="return false">
+            <div class="calc-group">
+              <h3 class="calc-card-title"><span class="step">1</span><span id="calc-period-label">תקופת ההשקעה</span></h3>
+              <div class="calc-seg calc-period" role="radiogroup" aria-labelledby="calc-period-label" id="calc-period">
+                <label><input type="radio" name="period" value="12" checked><span>שנה</span></label>
+                <label><input type="radio" name="period" value="36"><span>3 שנים</span></label>
+                <label><input type="radio" name="period" value="60"><span>5 שנים</span></label>
+              </div>
+            </div>
+
+            <div class="calc-group">
+              <h3 class="calc-card-title"><span class="step">2</span>מסלול ההשקעה</h3>
+              <div class="calc-field">
+                <label class="calc-label" for="calc-track">מסלול</label>
+                <select id="calc-track"></select>
+              </div>
+              <div class="calc-field" id="calc-sub-field">
+                <label class="calc-label" for="calc-sub">תת-מסלול (מנהל ההשקעות)</label>
+                <select id="calc-sub"></select>
+              </div>
+              <p class="calc-hint" id="calc-note" aria-live="polite"></p>
+            </div>
+
+            <div class="calc-group">
+              <h3 class="calc-card-title"><span class="step">3</span><span id="calc-mode-label">ההפקדה</span></h3>
+              <div class="calc-seg" role="radiogroup" aria-labelledby="calc-mode-label" id="calc-mode">
+                <label><input type="radio" name="mode" value="both" checked><span>שתיהן</span></label>
+                <label><input type="radio" name="mode" value="lump"><span>חד-פעמית</span></label>
+                <label><input type="radio" name="mode" value="monthly"><span>חודשית</span></label>
+              </div>
+              <div class="calc-amounts">
+                <div class="calc-field" id="calc-lump-field">
+                  <label class="calc-label" for="calc-lump">סכום חד-פעמי</label>
+                  <div class="calc-money"><input id="calc-lump" type="text" inputmode="numeric" autocomplete="off" value="100,000" aria-describedby="calc-lump-err"><span aria-hidden="true">₪</span></div>
+                  <p class="calc-error" id="calc-lump-err" aria-live="polite"></p>
+                </div>
+                <div class="calc-field" id="calc-monthly-field">
+                  <label class="calc-label" for="calc-monthly">הפקדה חודשית</label>
+                  <div class="calc-money"><input id="calc-monthly" type="text" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="calc-monthly-err"><span aria-hidden="true">₪</span></div>
+                  <p class="calc-error" id="calc-monthly-err" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div class="calc-card calc-results">
+            <div class="calc-result-head">
+              <div class="calc-fv-block" aria-live="polite">
+                <p class="calc-label">שווי הצבירה היום</p>
+                <p class="calc-fv"><bdi dir="ltr" id="calc-fv">₪0</bdi></p>
+                <p class="calc-sub-title" id="calc-summary"></p>
+              </div>
+              <dl class="calc-kpis">
+                <div><dt>סך ההפקדות</dt><dd id="calc-deposits">—</dd></div>
+                <div><dt>רווח</dt><dd id="calc-profit">—</dd></div>
+                <div><dt>תשואה על ההפקדות</dt><dd id="calc-roi">—</dd></div>
+                <div><dt>תשואת המסלול לתקופה</dt><dd id="calc-trackret">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="calc-chart-wrap">
+              <div class="calc-legend" aria-hidden="true">
+                <span class="lg-value">שווי הצבירה</span><span class="lg-gain">רווח</span><span class="lg-dep">סך ההפקדות</span><span class="lg-bars" id="calc-lg-bars">תשואה חודשית</span>
+              </div>
+              <div class="calc-chart" id="calc-chart" tabindex="0" role="img" aria-label="גרף צמיחת החיסכון לאורך התקופה"></div>
+              <div class="calc-tip" id="calc-tip" hidden></div>
+            </div>
+
+            <div class="calc-foot">
+              <p>סימולציה על בסיס תשואות עבר, לפני מס. <a href="#calc-how" data-calc-how>איך זה מחושב?</a> · <a href="#faq">שאלות ותשובות על BEST INVEST</a></p>
+              <button type="button" class="calc-btn" id="calc-cta">לפתיחת פוליסה בהכשרה ←</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="container calc-body">
-        <form class="calc-card calc-inputs" id="calc-form" novalidate onsubmit="return false">
-          <h3 class="calc-card-title"><span class="step">1</span>פרטי ההפקדה</h3>
-
-          <div class="calc-field">
-            <span class="calc-label" id="calc-mode-label">סוג ההפקדה</span>
-            <div class="calc-seg" role="radiogroup" aria-labelledby="calc-mode-label" id="calc-mode">
-              <label><input type="radio" name="mode" value="both" checked><span>חד-פעמית + חודשית</span></label>
-              <label><input type="radio" name="mode" value="lump"><span>חד-פעמית</span></label>
-              <label><input type="radio" name="mode" value="monthly"><span>חודשית</span></label>
-            </div>
-          </div>
-
-          <div class="calc-field" id="calc-lump-field">
-            <label class="calc-label" for="calc-lump">סכום חד-פעמי</label>
-            <div class="calc-money"><input id="calc-lump" type="text" inputmode="numeric" autocomplete="off" value="100,000" aria-describedby="calc-lump-err"><span aria-hidden="true">₪</span></div>
-            <div class="calc-presets" data-target="calc-lump">
-              <button type="button" data-v="50000">50 אלף</button><button type="button" data-v="100000">100 אלף</button><button type="button" data-v="250000">250 אלף</button><button type="button" data-v="500000">500 אלף</button>
-            </div>
-            <p class="calc-error" id="calc-lump-err" aria-live="polite"></p>
-          </div>
-
-          <div class="calc-field" id="calc-monthly-field">
-            <label class="calc-label" for="calc-monthly">הפקדה חודשית</label>
-            <div class="calc-money"><input id="calc-monthly" type="text" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="calc-monthly-err"><span aria-hidden="true">₪</span></div>
-            <div class="calc-presets" data-target="calc-monthly">
-              <button type="button" data-v="500">500</button><button type="button" data-v="1000">1,000</button><button type="button" data-v="2500">2,500</button><button type="button" data-v="5000">5,000</button>
-            </div>
-            <p class="calc-error" id="calc-monthly-err" aria-live="polite"></p>
-          </div>
-
-          <h3 class="calc-card-title"><span class="step">2</span>מסלול ההשקעה</h3>
-          <div class="calc-field">
-            <label class="calc-label" for="calc-track">מסלול</label>
-            <select id="calc-track"></select>
-          </div>
-          <div class="calc-field" id="calc-sub-field" hidden>
-            <span class="calc-label" id="calc-sub-label">תת-מסלול (מנהל ההשקעות)</span>
-            <div class="calc-subs" role="radiogroup" aria-labelledby="calc-sub-label" id="calc-subs"></div>
-          </div>
-
-          <h3 class="calc-card-title"><span class="step">3</span>תקופת ההשקעה</h3>
-          <div class="calc-seg calc-period" role="radiogroup" aria-label="תקופה" id="calc-period">
-            <label><input type="radio" name="period" value="12" checked><span>שנה</span></label>
-            <label><input type="radio" name="period" value="36"><span>3 שנים</span></label>
-            <label><input type="radio" name="period" value="60"><span>5 שנים</span></label>
-          </div>
-          <p class="calc-hint" id="calc-period-hint" aria-live="polite"></p>
-        </form>
-
-        <div class="calc-card calc-results" aria-live="polite">
-          <div class="calc-result-head">
-            <p class="calc-label">שווי הצבירה היום</p>
-            <p class="calc-fv"><bdi dir="ltr" id="calc-fv">₪0</bdi></p>
-            <p class="calc-sub-title" id="calc-summary"></p>
-          </div>
-          <div class="calc-kpis">
-            <div><span>סך ההפקדות</span><b id="calc-deposits">—</b></div>
-            <div><span>רווח</span><b id="calc-profit" class="calc-pos">—</b></div>
-            <div><span>תשואה על ההפקדות</span><b id="calc-roi" class="calc-pos">—</b></div>
-            <div><span>תשואת המסלול לתקופה</span><b id="calc-trackret">—</b></div>
-          </div>
-
-          <div class="calc-chart-wrap">
-            <div class="calc-legend"><span class="lg-value">שווי הצבירה</span><span class="lg-dep">סך ההפקדות</span></div>
-            <div class="calc-chart" id="calc-chart" tabindex="0" role="img" aria-label="גרף צמיחת החיסכון לאורך התקופה"></div>
-            <div class="calc-tip" id="calc-tip" hidden></div>
-          </div>
-
-          <div class="calc-compare" id="calc-compare" hidden>
-            <h4>כל תתי-המסלולים של הכשרה במסלול זה</h4>
-            <div class="calc-compare-list" id="calc-compare-list"></div>
-          </div>
-
-          <div class="calc-cta">
-            <div><strong>רוצים לפתוח פוליסת חיסכון בהכשרה?</strong><span>נשמח ללוות אתכם בבחירת המסלול ובהצטרפות.</span></div>
-            <button type="button" class="calc-btn" id="calc-cta">לשיחת ייעוץ</button>
-          </div>
-        </div>
-
-        <div class="calc-notes">
+      <div class="container calc-more">
+        <div class="calc-notes" id="calc-how" tabindex="-1">
           <h4>איך מחושב הסכום?</h4>
           <ul>
             <li>החישוב מניח שהסכום החד-פעמי הופקד בתחילת התקופה, והפקדות חודשיות בוצעו בתחילת כל חודש.</li>
@@ -335,109 +330,124 @@
           <p class="calc-disclaimer">מחשבון זה מציג סימולציה על בסיס תשואות עבר של מסלולי הכשרה חברה לביטוח בע״מ, לצורכי המחשה בלבד. הוא אינו מהווה הצעה, התחייבות או ייעוץ השקעות. תשואות עבר אינן מעידות על תשואות עתידיות.</p>
         </div>
 
-        <section class="calc-faq" aria-labelledby="faq-title">
-          <div class="calc-faq-head">
-            <p class="calc-eyebrow">BEST INVEST · הכשרה ביטוח ופיננסים</p>
-            <h3 id="faq-title">שאלות ותשובות על פוליסת החיסכון BEST INVEST</h3>
+      </div>
+    </section>
+
+    <!-- BEST INVEST FAQ -->
+    <section id="faq" class="calc faq-page page-first" data-page="faq" aria-labelledby="faq-title" hidden>
+      <div class="faq-hero">
+        <div class="container calc-top">
+          <span class="calc-logo"><img src="assets/logos/hachshara-logo.png" alt="הכשרה ביטוח ופיננסים" width="158" height="41"></span>
+          <div class="calc-top-copy">
+            <h2 id="faq-title" tabindex="-1">שאלות ותשובות על BEST INVEST</h2>
+            <p>כל מה שכדאי לדעת על פוליסת החיסכון של הכשרה ביטוח ופיננסים</p>
           </div>
-          <div class="faq-list">
-            <details class="faq-item" open>
-              <summary>מה מייחד את פוליסת החיסכון BEST INVEST?</summary>
-              <div class="faq-a">
-                <p>בפוליסה אחת אפשר לחסוך דרך שישה גופי השקעה מובילים ולבחור מבין יותר מ-20 מסלולי השקעה. אפשר לשלב כמה גופים וכמה מסלולים באותה פוליסה.</p>
-                <p>המעבר בין גופי השקעה ובין מסלולים נעשה בתוך הפוליסה, ולכן <strong>אינו אירוע מס</strong>: לא משלמים מס רווח הון בעת המעבר.</p>
-              </div>
-            </details>
-            <details class="faq-item">
-              <summary>אילו מסלולי השקעה יש בפוליסה?</summary>
-              <div class="faq-a">
-                <p>יותר מ-20 מסלולים, ביניהם:</p>
-                <ul>
-                  <li>כללי;</li>
-                  <li>מניות;</li>
-                  <li>אג״ח ממשלות;</li>
-                  <li>עוקב מדד S&amp;P 500;</li>
-                  <li>עוקב מדדים גמיש;</li>
-                  <li>כספי (שקלי).</li>
-                </ul>
-                <p>בחלק מהמסלולים אפשר לבחור גם את גוף ההשקעות שינהל את הכסף: אלטשולר שחם, אנליסט, ילין לפידות, מיטב, מור או הכשרה.</p>
-              </div>
-            </details>
-            <details class="faq-item">
-              <summary>אפשר לפצל את החיסכון בין כמה מסלולים?</summary>
-              <div class="faq-a"><p>כן. באותה פוליסה אפשר לנהל את הכסף בעד 9 מסלולי השקעה ובעד 6 גופי השקעה.</p></div>
-            </details>
-            <details class="faq-item">
-              <summary>מהם סכומי ההפקדה?</summary>
-              <div class="faq-a"><p>אפשר להפקיד הפקדה חודשית מ-<bdi dir="ltr">₪180</bdi>, הפקדה חד-פעמית מ-<bdi dir="ltr">₪5,000</bdi>, או לשלב בין השתיים.</p></div>
-            </details>
-            <details class="faq-item">
-              <summary>יש תקרת הפקדה?</summary>
-              <div class="faq-a"><p>לא. אין תקרה לסכום ההפקדה בפוליסה.</p></div>
-            </details>
-            <details class="faq-item">
-              <summary>מהם דמי הניהול?</summary>
-              <div class="faq-a">
-                <p>אין דמי ניהול מההפקדות. דמי הניהול מהצבירה הם עד <bdi dir="ltr">1.5%</bdi> בשנה.</p>
-                <p>השיעור שתשלמו בפועל נקבע בהסכם שלכם. דמי הניהול הממוצעים בכל מסלול מופיעים ב<a href="#explorer">השוואת המסלולים</a>.</p>
-              </div>
-            </details>
-            <details class="faq-item">
-              <summary>אפשר לשנות את הפוליסה אחרי ההצטרפות?</summary>
-              <div class="faq-a">
-                <p>כן. באזור האישי של BEST INVEST אפשר:</p>
-                <ul>
-                  <li>להחליף מסלול השקעה;</li>
-                  <li>לעבור בין גופי השקעה;</li>
-                  <li>להגדיל או להקטין את סכומי ההפקדה.</li>
-                </ul>
-              </div>
-            </details>
-            <details class="faq-item">
-              <summary>איך עוקבים אחרי החיסכון?</summary>
-              <div class="faq-a"><p>באפליקציה, באזור האישי באתר ובדוחות התקופתיים.</p></div>
-            </details>
-            <details class="faq-item">
-              <summary>הפוליסה מתאימה לחיסכון לטווח ארוך?</summary>
-              <div class="faq-a"><p>כן. היא מתאימה גם לטווח ארוך וגם לטווח קצר. משך החיסכון נקבע לפי הצרכים וההעדפות שלכם, ואפשר למשוך כסף בכל עת.</p></div>
-            </details>
-            <details class="faq-item">
-              <summary>מה היתרונות לעומת פיקדון בבנק?</summary>
-              <div class="faq-a">
-                <p>היתרונות:</p>
-                <ul>
-                  <li>מגוון רחב של מסלולי השקעה;</li>
-                  <li>גמישות בניהול הכסף;</li>
-                  <li>מעבר בין מסלולים ובין גופי השקעה בלי אירוע מס.</li>
-                </ul>
-                <p>חשוב לדעת: בניגוד לפיקדון, התשואה בפוליסה אינה מובטחת. ערך החיסכון משתנה לפי ביצועי השוק והמסלול שבחרתם.</p>
-              </div>
-            </details>
-            <details class="faq-item">
-              <summary>יש הטבות מס?</summary>
-              <div class="faq-a">
-                <p>המס על הרווחים נדחה למועד המשיכה, ומעבר בין מסלולים אינו אירוע מס. במשיכה משלמים מס של <bdi dir="ltr">25%</bdi> על הרווח הריאלי בלבד.</p>
-                <p>לפי הכשרה, בגיל פרישה יש גם הטבות מס על הרווחים בפוליסה. כדאי לבדוק עם יועץ מה מתאים למצב שלכם.</p>
-              </div>
-            </details>
-            <details class="faq-item">
-              <summary>יש מסלולים עם הכשר הלכתי?</summary>
-              <div class="faq-a"><p>כן. מסלול עוקב מדד S&amp;P 500 ומסלול כספי (שקלי) קיבלו הכשר מוועד הפיקוח ההלכתי להשקעות ופיננסים מטעם בד״ץ העדה החרדית בירושלים.</p></div>
-            </details>
-            <details class="faq-item">
-              <summary>כמה זמן לוקח להפיק את הפוליסה?</summary>
-              <div class="faq-a"><p>בדרך כלל כמה ימי עסקים מרגע שהושלם התהליך והועברו כל המסמכים. לפעמים הפוליסה מופקת מיד.</p></div>
-            </details>
-            <details class="faq-item">
-              <summary>איך אפשר לראות תשואות עבר של המסלולים?</summary>
-              <div class="faq-a"><p>במחשבון שבראש העמוד אפשר לבדוק כמה היה שווה היום חיסכון בכל מסלול של הכשרה. ב<a href="#explorer">השוואת המסלולים</a> אפשר להשוות כל מסלול למסלולים דומים בחברות אחרות.</p></div>
-            </details>
-          </div>
-          <div class="calc-faq-foot">
-            <p>המידע מבוסס על אתר הכשרה. התנאים המחייבים הם אלה שבפוליסה.</p>
-            <a href="https://www.hcsra.co.il/best-invest/best-invest-faq/" target="_blank" rel="noopener noreferrer">לעוד שאלות באתר הכשרה ←</a>
-          </div>
-        </section>
+        </div>
+      </div>
+      <div class="container faq-body">
+      <div class="calc-faq">
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>מה מייחד את פוליסת החיסכון BEST INVEST?</summary>
+            <div class="faq-a">
+              <p>בפוליסה אחת אפשר לחסוך דרך שישה גופי השקעה מובילים ולבחור מבין יותר מ-20 מסלולי השקעה. אפשר לשלב כמה גופים וכמה מסלולים באותה פוליסה.</p>
+              <p>המעבר בין גופי השקעה ובין מסלולים נעשה בתוך הפוליסה, ולכן <strong>אינו אירוע מס</strong>: לא משלמים מס רווח הון בעת המעבר.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>אילו מסלולי השקעה יש בפוליסה?</summary>
+            <div class="faq-a">
+              <p>יותר מ-20 מסלולים, ביניהם:</p>
+              <ul>
+                <li>כללי;</li>
+                <li>מניות;</li>
+                <li>אג״ח ממשלות;</li>
+                <li>עוקב מדד S&amp;P 500;</li>
+                <li>עוקב מדדים גמיש;</li>
+                <li>כספי (שקלי).</li>
+              </ul>
+              <p>בחלק מהמסלולים אפשר לבחור גם את גוף ההשקעות שינהל את הכסף: אלטשולר שחם, אנליסט, ילין לפידות, מיטב, מור או הכשרה.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>אפשר לפצל את החיסכון בין כמה מסלולים?</summary>
+            <div class="faq-a"><p>כן. באותה פוליסה אפשר לנהל את הכסף בעד 9 מסלולי השקעה ובעד 6 גופי השקעה.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>מהם סכומי ההפקדה?</summary>
+            <div class="faq-a"><p>אפשר להפקיד הפקדה חודשית מ-<bdi dir="ltr">₪180</bdi>, הפקדה חד-פעמית מ-<bdi dir="ltr">₪5,000</bdi>, או לשלב בין השתיים.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>יש תקרת הפקדה?</summary>
+            <div class="faq-a"><p>לא. אין תקרה לסכום ההפקדה בפוליסה.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>מהם דמי הניהול?</summary>
+            <div class="faq-a">
+              <p>אין דמי ניהול מההפקדות. דמי הניהול מהצבירה הם עד <bdi dir="ltr">1.5%</bdi> בשנה.</p>
+              <p>השיעור שתשלמו בפועל נקבע בהסכם שלכם. דמי הניהול הממוצעים בכל מסלול מופיעים ב<a href="#explorer">השוואת המסלולים</a>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>אפשר לשנות את הפוליסה אחרי ההצטרפות?</summary>
+            <div class="faq-a">
+              <p>כן. באזור האישי של BEST INVEST אפשר:</p>
+              <ul>
+                <li>להחליף מסלול השקעה;</li>
+                <li>לעבור בין גופי השקעה;</li>
+                <li>להגדיל או להקטין את סכומי ההפקדה.</li>
+              </ul>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>איך עוקבים אחרי החיסכון?</summary>
+            <div class="faq-a"><p>באפליקציה, באזור האישי באתר ובדוחות התקופתיים.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>הפוליסה מתאימה לחיסכון לטווח ארוך?</summary>
+            <div class="faq-a"><p>כן. היא מתאימה גם לטווח ארוך וגם לטווח קצר. משך החיסכון נקבע לפי הצרכים וההעדפות שלכם, ואפשר למשוך כסף בכל עת.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>מה היתרונות לעומת פיקדון בבנק?</summary>
+            <div class="faq-a">
+              <p>היתרונות:</p>
+              <ul>
+                <li>מגוון רחב של מסלולי השקעה;</li>
+                <li>גמישות בניהול הכסף;</li>
+                <li>מעבר בין מסלולים ובין גופי השקעה בלי אירוע מס.</li>
+              </ul>
+              <p>חשוב לדעת: בניגוד לפיקדון, התשואה בפוליסה אינה מובטחת. ערך החיסכון משתנה לפי ביצועי השוק והמסלול שבחרתם.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>יש הטבות מס?</summary>
+            <div class="faq-a">
+              <p>המס על הרווחים נדחה למועד המשיכה, ומעבר בין מסלולים אינו אירוע מס. במשיכה משלמים מס של <bdi dir="ltr">25%</bdi> על הרווח הריאלי בלבד.</p>
+              <p>לפי הכשרה, בגיל פרישה יש גם הטבות מס על הרווחים בפוליסה. כדאי לבדוק עם יועץ מה מתאים למצב שלכם.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>יש מסלולים עם הכשר הלכתי?</summary>
+            <div class="faq-a"><p>כן. מסלול עוקב מדד S&amp;P 500 ומסלול כספי (שקלי) קיבלו הכשר מוועד הפיקוח ההלכתי להשקעות ופיננסים מטעם בד״ץ העדה החרדית בירושלים.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>כמה זמן לוקח להפיק את הפוליסה?</summary>
+            <div class="faq-a"><p>בדרך כלל כמה ימי עסקים מרגע שהושלם התהליך והועברו כל המסמכים. לפעמים הפוליסה מופקת מיד.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>איך אפשר לראות תשואות עבר של המסלולים?</summary>
+            <div class="faq-a"><p>ב<a href="#calculator">מחשבון התשואות</a> אפשר לבדוק כמה היה שווה היום חיסכון בכל מסלול של הכשרה. ב<a href="#explorer">השוואת המסלולים</a> אפשר להשוות כל מסלול למסלולים דומים בחברות אחרות.</p></div>
+          </details>
+        </div>
+        <div class="calc-faq-foot">
+          <p>המידע מבוסס על אתר הכשרה. התנאים המחייבים הם אלה שבפוליסה.</p>
+          <a href="https://www.hcsra.co.il/best-invest/best-invest-faq/" target="_blank" rel="noopener noreferrer">לעוד שאלות באתר הכשרה ←</a>
+        </div>
+      </div>
+        <div class="faq-cta">
+          <div><strong>רוצים לראות כמה הייתם צוברים?</strong><span>בדקו את תשואות העבר של כל מסלול של הכשרה.</span></div>
+          <a class="calc-btn" href="#calculator">למחשבון התשואות ←</a>
+        </div>
       </div>
     </section>
 
