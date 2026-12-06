@@ -17,7 +17,7 @@
 
   const $ = (s, c = document) => c.querySelector(s);
   let K, funds = [], byTrack = new Map();
-  const st = { mode: 'both', lump: 100000, monthly: 1000, track: '', fundId: '', period: 12, sim: null, shownFv: 0, geo: null, hover: -1 };
+  const st = { lump: 100000, monthly: 1000, track: '', fundId: '', period: 12, sim: null, shownFv: 0, geo: null, hover: -1 };
 
   /* ---------- formatting ---------- */
   const nf0 = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
@@ -335,18 +335,21 @@
   }
 
   /* ---------- inputs ---------- */
+  /** Either amount may be empty or zero, but not both. */
   function readAmounts() {
-    const lump = st.mode === 'monthly' ? 0 : parseMoney($('#calc-lump').value);
-    const monthly = st.mode === 'lump' ? 0 : parseMoney($('#calc-monthly').value);
-    let ok = true;
+    const lump = parseMoney($('#calc-lump').value);
+    const monthly = parseMoney($('#calc-monthly').value);
     const setErr = (id, msg) => {
       $('#' + id + '-err').textContent = msg;
-      $('#' + id).closest('.calc-field').classList.toggle('has-error', !!msg);
-      $('#' + id).setAttribute('aria-invalid', msg ? 'true' : 'false');
-      if (msg) ok = false;
+      const input = $('#' + id);
+      if (input) { input.closest('.calc-field').classList.toggle('has-error', !!msg); input.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+      return !msg;
     };
-    setErr('calc-lump', st.mode !== 'monthly' && lump <= 0 ? 'נא להזין סכום' : lump > MAX_LUMP ? `עד ${money(MAX_LUMP)}` : '');
-    setErr('calc-monthly', st.mode !== 'lump' && monthly <= 0 ? 'נא להזין סכום' : monthly > MAX_MONTHLY ? `עד ${money(MAX_MONTHLY)}` : '');
+    const none = lump <= 0 && monthly <= 0;
+    let ok = setErr('calc-amounts', none ? 'נא להזין סכום חד-פעמי, הפקדה חודשית או את שניהם' : '');
+    ok = setErr('calc-lump', lump > MAX_LUMP ? `עד ${money(MAX_LUMP)}` : '') && ok;
+    ok = setErr('calc-monthly', monthly > MAX_MONTHLY ? `עד ${money(MAX_MONTHLY)}` : '') && ok;
+    if (none) ['calc-lump', 'calc-monthly'].forEach((id) => $('#' + id).closest('.calc-field').classList.add('has-error')); // mark both fields
     st.lump = lump; st.monthly = monthly;
     return ok;
   }
@@ -357,12 +360,6 @@
     el.value = n ? nf0.format(n) : '';
     const p = Math.max(0, el.value.length - pos);
     try { el.setSelectionRange(p, p); } catch { /* not focused */ }
-  }
-
-  function applyMode() {
-    $('#calc-lump-field').hidden = st.mode === 'monthly';
-    $('#calc-monthly-field').hidden = st.mode === 'lump';
-    $('.calc-amounts').classList.toggle('is-single', st.mode !== 'both');
   }
 
   const fundsOf = (track) => (byTrack.get(track) || []).slice()
@@ -402,7 +399,9 @@
 
   /* ---------- render ---------- */
   function render(animate = true) {
-    if (!readAmounts()) { $('#calc-summary').textContent = 'נא להשלים את סכומי ההפקדה'; return; }
+    const valid = readAmounts();
+    $('.calc-results').classList.toggle('is-stale', !valid); // dim the last result instead of showing it as current
+    if (!valid) { $('#calc-summary').textContent = 'נא להזין סכום הפקדה'; hidePoint(); return; }
     const f = currentFund();
     if (!f) return;
     const sim = simulate(f, st.period, st.lump, st.monthly);
@@ -429,7 +428,7 @@
     funds.forEach((f) => { if (!byTrack.has(f.track)) byTrack.set(f.track, []); byTrack.get(f.track).push(f); });
     st.track = byTrack.has(PREFERRED_TRACK) ? PREFERRED_TRACK : [...byTrack.keys()][0];
     $('#calc-asof').textContent = ymFull(K.asOf);
-    syncSelectors(); applyMode();
+    syncSelectors();
 
     const form = $('#calc-form');
     form.addEventListener('input', (e) => {
@@ -440,7 +439,6 @@
       if (t.name === 'period') { st.period = Number(t.value); syncSelectors(); render(); }
       else if (t.id === 'calc-track') { st.track = t.value; st.fundId = ''; syncSelectors(); render(); }
       else if (t.id === 'calc-sub') { st.fundId = t.value; $('#calc-note').textContent = ''; render(); }
-      else if (t.name === 'mode') { st.mode = t.value; applyMode(); render(); }
     });
     $('#calc-cta').addEventListener('click', () => {
       const f = currentFund();

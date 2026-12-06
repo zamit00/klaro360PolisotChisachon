@@ -266,24 +266,21 @@
             </div>
 
             <div class="calc-group">
-              <h3 class="calc-card-title"><span class="step">3</span><span id="calc-mode-label">ההפקדה</span></h3>
-              <div class="calc-seg" role="radiogroup" aria-labelledby="calc-mode-label" id="calc-mode">
-                <label><input type="radio" name="mode" value="both" checked><span>שתיהן</span></label>
-                <label><input type="radio" name="mode" value="lump"><span>חד-פעמית</span></label>
-                <label><input type="radio" name="mode" value="monthly"><span>חודשית</span></label>
-              </div>
+              <h3 class="calc-card-title"><span class="step">3</span>ההפקדה</h3>
+              <p class="calc-label calc-amounts-hint">אפשר למלא סכום אחד או את שניהם</p>
               <div class="calc-amounts">
                 <div class="calc-field" id="calc-lump-field">
                   <label class="calc-label" for="calc-lump">סכום חד-פעמי</label>
-                  <div class="calc-money"><input id="calc-lump" type="text" inputmode="numeric" autocomplete="off" value="100,000" aria-describedby="calc-lump-err"><span aria-hidden="true">₪</span></div>
+                  <div class="calc-money"><input id="calc-lump" type="text" inputmode="numeric" autocomplete="off" value="100,000" placeholder="0" aria-describedby="calc-lump-err calc-amounts-err"><span aria-hidden="true">₪</span></div>
                   <p class="calc-error" id="calc-lump-err" aria-live="polite"></p>
                 </div>
                 <div class="calc-field" id="calc-monthly-field">
                   <label class="calc-label" for="calc-monthly">הפקדה חודשית</label>
-                  <div class="calc-money"><input id="calc-monthly" type="text" inputmode="numeric" autocomplete="off" value="1,000" aria-describedby="calc-monthly-err"><span aria-hidden="true">₪</span></div>
+                  <div class="calc-money"><input id="calc-monthly" type="text" inputmode="numeric" autocomplete="off" value="1,000" placeholder="0" aria-describedby="calc-monthly-err calc-amounts-err"><span aria-hidden="true">₪</span></div>
                   <p class="calc-error" id="calc-monthly-err" aria-live="polite"></p>
                 </div>
               </div>
+              <p class="calc-error" id="calc-amounts-err" aria-live="polite"></p>
             </div>
           </form>
 

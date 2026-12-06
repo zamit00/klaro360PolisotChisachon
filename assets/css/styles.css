@@ -1152,7 +1152,7 @@ body:not([data-current-page="explorer"]).has-tray .to-top, body:not([data-curren
 .calc select:disabled { opacity: 1; cursor: default; background-color: #FBF8F9; background-image: none; color: var(--h-ink); }
 
 .calc-amounts { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.calc-amounts.is-single { grid-template-columns: minmax(0, 1fr); }
+.calc-amounts-hint { margin-block-start: -4px; }
 .calc-money { position: relative; }
 .calc-money input {
   width: 100%; min-height: 48px; padding: 0 var(--s-2); padding-right: 32px; direction: ltr; text-align: right;
@@ -1360,3 +1360,5 @@ body[data-current-page="faq"] .compare-tray { display: none !important; }
   .main-nav { gap: 2px; }
   .main-nav a:not(.btn) { padding-inline: 8px; font-size: .9rem; }
 }
+.calc-results.is-stale :is(.calc-fv, .calc-kpis, .calc-chart-wrap) { opacity: .3; filter: grayscale(1); pointer-events: none; transition: opacity .2s; }
+.calc-results.is-stale .calc-sub-title { color: var(--neg); font-weight: 600; }
