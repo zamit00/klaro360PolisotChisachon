@@ -219,7 +219,7 @@
     { key: 'lastMonth', label: 'חודש', cls: 'hide-xs' },
     { key: 'y12', label: 'שנה', cls: '' },
     { key: 'y36', label: '3 שנים', cls: '' },
-    { key: 'y60', label: '5 שנים', cls: 'hide-xs' },
+    { key: 'y60', label: '5 שנים', cls: '' },
   ];
   const G_DEFAULT_SORT = { key: 'y12', dir: 'desc' };
   const groupSortOf = (track) => state.groupSort.get(track) || G_DEFAULT_SORT;
@@ -257,7 +257,7 @@
         <td class="num hide-xs">${fmtPct(f.lastMonth)}</td>
         <td class="num">${fmtPct(f.y12)}</td>
         <td class="num">${fmtPct(f.y36)}</td>
-        <td class="num hide-xs">${fmtPct(f.y60)}</td>
+        <td class="num">${fmtPct(f.y60)}</td>
       </tr>`).join('');
     const more = list.length > limit
       ? `<button type="button" class="g-more" data-track="${esc(track)}">כל ${ltr(list.length)} המסלולים ←</button>` : '';

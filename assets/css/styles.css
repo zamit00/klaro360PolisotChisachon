@@ -1062,3 +1062,20 @@ html.a11y-contrast td.is-best { outline: 2px solid #FFEB3B; outline-offset: -2px
 @media (max-width: 479.98px) { .g-sort { padding: 0 4px; gap: 2px; } }
 html.a11y-contrast .g-sort.is-desc, html.a11y-contrast .g-sort.is-asc { outline: 2px solid #FFEB3B; }
 html.a11y-contrast .sort-ico path { fill: #fff !important; }
+
+/* Phones: fit year, 3y and 5y in the track cards */
+@media (max-width: 479.98px) {
+  .grouped { padding: var(--s-2); gap: var(--s-2); }
+  .g-head { padding: var(--s-2) var(--s-3); }
+  .g-table { font-size: .78rem; }
+  .g-table th.num, .g-table td.num { width: 54px; }
+  .g-table th:first-child, .g-table td.g-rank { width: 20px; padding-inline: 2px; }
+  .g-table td, .g-table th { padding-inline: 3px; }
+  .g-table td.num { font-size: .74rem; }
+  .g-sort { font-size: .66rem; padding: 0 2px; }
+  .g-name .fund-name { font-size: .78rem; line-height: 1.3; }
+}
+@media (max-width: 359.98px) {
+  .g-table th.num, .g-table td.num { width: 50px; }
+  .g-table td.num { font-size: .7rem; }
+}
