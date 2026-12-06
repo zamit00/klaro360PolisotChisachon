@@ -50,6 +50,7 @@
       <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
         <a href="#explorer" class="is-active" aria-current="page">השוואת מסלולים</a>
         <a href="#companies">השוואת חברות</a>
+        <a href="#best-invest" dir="ltr">BEST INVEST</a>
         <a href="#calculator">מחשבון תשואות</a>
         <a href="#faq">שאלות ותשובות</a>
         <a href="#guide">מדריך למוצר</a>
@@ -93,7 +94,7 @@
 
         <div class="home-why">
           <p class="home-eyebrow"><bdi class="js-co-count">9</bdi> חברות ביטוח מובילות. <span class="js-fund-count">למעלה מ-100</span> מסלולי השקעה.</p>
-          <h2>למה כדאי לחסוך בפוליסת חיסכון?</h2>
+          <h2>למה כדאי לחסוך בפוליסת חיסכון BEST INVEST?</h2>
           <ul class="home-features">
             <li class="feat" style="--c:#0EA5A4">
               <span class="feat-ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
@@ -112,12 +113,12 @@
             </li>
             <li class="feat" style="--c:#1E2A5E">
               <span class="feat-ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg></span>
-              <h3>המס נדחה עד המשיכה</h3>
-              <p>משלמים מס רק על הרווח הריאלי, ורק כשמושכים. עד אז הכסף ממשיך לעבוד.</p>
+              <h3>הטבות מס בגיל פרישה</h3>
+              <p>הטבות מס בגיל פרישה עבור רווחים שנצברו.</p>
             </li>
             <li class="feat" style="--c:#DC2626">
               <span class="feat-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/><path d="m14 7 3-3 3 3"/></svg></span>
-              <h3>דמי ניהול ניתנים למשא ומתן</h3>
+              <h3>דמי ניהול ניתנים אטרקטיביים</h3>
               <p>אין דמי ניהול מההפקדות, ודמי הניהול מהצבירה נקבעים מול החברה.</p>
             </li>
           </ul>
@@ -407,6 +408,61 @@
           <p class="calc-disclaimer">מחשבון זה מציג סימולציה על בסיס תשואות עבר של מסלולי הכשרה חברה לביטוח בע״מ, לצורכי המחשה בלבד. הוא אינו מהווה הצעה, התחייבות או ייעוץ השקעות. תשואות עבר אינן מעידות על תשואות עתידיות.</p>
         </div>
 
+      </div>
+    </section>
+
+    <!-- BEST INVEST landing (Hachshara) -->
+    <section id="best-invest" class="calc best page-first" data-page="best-invest" aria-labelledby="best-title" hidden>
+      <div class="best-hero">
+        <div class="container best-grid">
+          <div class="best-copy">
+            <span class="calc-logo best-logo"><img src="assets/logos/hachshara-logo.png" alt="הכשרה ביטוח ופיננסים" width="158" height="41"></span>
+            <p class="best-kicker">פוליסת החיסכון BEST INVEST של הכשרה</p>
+            <h2 id="best-title" class="best-h">מסלול <span id="best-track">מניות בניהול מיטב</span> השיג תשואה מצטברת של <mark class="best-mark"><bdi dir="ltr" id="best-ret">—</bdi></mark> <span id="best-period">בחמש השנים האחרונות</span></h2>
+            <p class="best-src" id="best-src"></p>
+            <p class="best-sub">עוברים מפיקדון לפוליסת חיסכון!</p>
+            <div class="home-actions">
+              <button type="button" class="home-btn home-btn-red" id="best-join">אני רוצה להצטרף<span class="home-btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></button>
+              <a class="home-btn" href="#calculator">למחשבון המלא<span class="home-btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></span></a>
+            </div>
+          </div>
+
+          <div class="best-widget">
+            <h3 class="bw-title" id="bw-title">מה הכסף שלך יכול לעשות ב-BEST INVEST?</h3>
+            <form class="bw-form" id="bw-form" novalidate>
+              <div class="calc-money bw-amount"><input id="bw-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="סכום השקעה" aria-label="סכום השקעה חד-פעמי" aria-describedby="bw-result"><span aria-hidden="true">₪</span></div>
+              <button type="submit" class="bw-go">ספרו לי!</button>
+            </form>
+            <div class="bw-selects">
+              <label class="bw-select"><span>מסלול</span><select id="bw-track"></select></label>
+              <label class="bw-select"><span>מנהל השקעות</span><select id="bw-sub"></select></label>
+            </div>
+            <p class="bw-result" id="bw-result" aria-live="polite"></p>
+            <div class="bw-chart-wrap">
+              <div class="calc-chart bw-chart" id="bw-chart" tabindex="0" role="img" aria-label="גרף צמיחת ההשקעה"></div>
+              <div class="calc-tip" id="bw-tip" hidden></div>
+            </div>
+            <div class="bw-foot">
+              <div class="bw-periods" role="radiogroup" aria-label="תקופה" id="bw-periods">
+                <label><input type="radio" name="bw-period" value="60" checked><span>5 שנים</span></label>
+                <label><input type="radio" name="bw-period" value="36"><span>3 שנים</span></label>
+                <label><input type="radio" name="bw-period" value="12"><span>12 חודשים</span></label>
+              </div>
+              <button type="button" class="bw-reset" id="bw-reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>איפוס</button>
+            </div>
+            <p class="bw-note">התוצאות הן הערכה בלבד ומבוססות על נתוני עבר. אין להתייחס אליהן כהבטחת תשואה.</p>
+          </div>
+        </div>
+
+        <nav class="container best-tabs" aria-label="עוד על BEST INVEST">
+          <a href="#faq" class="is-first"><strong>למה BEST INVEST</strong><span>שאלות ותשובות על הפוליסה</span></a>
+          <a href="#calculator"><strong>גופי ההשקעות</strong><span><bdi id="best-mgr-count">6</bdi> גופי השקעות מובילים</span></a>
+          <a href="#calculator"><strong>מסלולי השקעה</strong><span id="best-fund-count">יותר מ-20!</span></a>
+          <a href="#contact"><strong>ייעוץ אישי</strong><span>נחזור אליכם בהקדם</span></a>
+        </nav>
+      </div>
+      <div class="container">
+        <p class="best-disclaimer">עמוד זה מציג נתוני עבר של מסלולי הכשרה חברה לביטוח בע״מ כפי שפורסמו במערכת ביטוח-נט של רשות שוק ההון, לצורכי המחשה בלבד. הוא אינו מהווה הצעה, התחייבות או ייעוץ השקעות. תשואות עבר אינן מעידות על תשואות עתידיות.</p>
       </div>
     </section>
 
@@ -783,7 +839,9 @@
   <script src="assets/js/contact.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/companies.js"></script>
+  <script src="assets/js/growth.js"></script>
   <script src="assets/js/calculator.js"></script>
+  <script src="assets/js/best-invest.js"></script>
   <script src="assets/js/home.js"></script>
 </body>
 </html>
