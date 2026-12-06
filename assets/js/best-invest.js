@@ -1,5 +1,5 @@
 /* Klaro360 — BEST INVEST (Hachshara) landing page.
-   The headline always shows Hachshara's best-performing track over the longest period that has data;
+   The headline always shows Hachshara's single highest cumulative return, across all tracks and periods;
    the widget simulates a one-time investment in any Hachshara track (simulation and chart: growth.js). */
 (function () {
   'use strict';
@@ -19,10 +19,15 @@
   const bestIn = (list, p) => list.filter((f) => G.hasPeriod(f, p)).sort((a, b) => G.ret(b, p) - G.ret(a, p))[0] || null;
   const longestPeriod = (f) => PERIODS.find((p) => G.hasPeriod(f, p)) || 12;
 
-  /** Hachshara's top track: highest cumulative return over the longest period any track has data for. */
+  /** Hachshara's single highest cumulative return across every track and every period (ties: longer period). */
   function findTop() {
-    const p = PERIODS.find((m) => funds.some((f) => G.hasPeriod(f, m)));
-    return p ? { fund: bestIn(funds, p), period: p } : null;
+    let best = null;
+    funds.forEach((f) => PERIODS.forEach((p) => {
+      if (!G.hasPeriod(f, p)) return;
+      const r = G.ret(f, p);
+      if (!best || r > best.ret || (r === best.ret && p > best.period)) best = { fund: f, period: p, ret: r };
+    }));
+    return best;
   }
 
   function renderHeadline() {
