@@ -118,8 +118,9 @@
     if (topic) form.elements.topic.value = topic;
     if (message) form.elements.message.value = message;
     updateCounter(form);
-    $('#contact').scrollIntoView({ behavior: 'smooth' });
-    setTimeout(() => form.elements.name.focus({ preventScroll: true }), 500);
+    if (window.KlaroRouter) window.KlaroRouter.goToPage('contact');
+    else $('#contact').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => form.elements.name.focus({ preventScroll: true }), 60);
   }
 
   function init() {

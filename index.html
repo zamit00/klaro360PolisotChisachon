@@ -13,7 +13,7 @@
   <script src="assets/js/accessibility.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#explorer">דלג לטבלת המסלולים</a>
+  <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
 
   <!-- Reusable logo mark -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -40,7 +40,7 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./" aria-label="Klaro360 – דף הבית">
+      <a class="brand" href="#explorer" aria-label="Klaro360 – דף הבית">
         <svg class="brand-mark" aria-hidden="true"><use href="#klaro-ring"/></svg>
         <span class="brand-text" dir="ltr"><span class="brand-klaro">Klaro</span><span class="brand-360">360</span></span>
       </a>
@@ -48,7 +48,7 @@
         <span></span><span></span><span></span>
       </button>
       <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
-        <a href="#explorer" class="is-active">השוואת מסלולים</a>
+        <a href="#explorer" class="is-active" aria-current="page">השוואת מסלולים</a>
         <a href="#companies">השוואת חברות</a>
         <a href="#guide">מדריך למוצר</a>
         <a href="#methodology">מתודולוגיה</a>
@@ -57,16 +57,16 @@
     </div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <!-- HERO -->
-    <section class="hero">
+    <section class="hero" data-page="explorer">
       <div class="container hero-inner">
         <div class="hero-copy">
           <p class="eyebrow">ביטוח-נט · פוליסות חיסכון</p>
           <h1>כל מסלולי פוליסות החיסכון.<br><span class="grad-text">במבט אחד, בבהירות מלאה.</span></h1>
           <p class="lead">השוואה מקצועית של תשואות, סיכון, דמי ניהול והרכב נכסים בכל חברות הביטוח, על בסיס הנתונים הרשמיים של רשות שוק ההון.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#explorer">להשוואת המסלולים</a>
+            <a class="btn btn-primary" href="#explorer" data-scroll="explorer">להשוואת המסלולים</a>
             <a class="btn btn-outline-light" href="#guide">מהי פוליסת חיסכון?</a>
           </div>
         </div>
@@ -80,7 +80,7 @@
     </section>
 
     <!-- EXPLORER -->
-    <section id="explorer" class="section explorer">
+    <section id="explorer" class="section explorer" data-page="explorer">
       <div class="container">
         <div class="section-head">
           <div>
@@ -181,7 +181,7 @@
     </section>
 
     <!-- COMPANIES -->
-    <section id="companies" class="section companies">
+    <section id="companies" class="section companies page-first" data-page="companies" hidden>
       <div class="container">
         <div class="section-head">
           <div>
@@ -229,7 +229,7 @@
     </section>
 
     <!-- GUIDE -->
-    <section id="guide" class="section guide">
+    <section id="guide" class="section guide page-first" data-page="guide" hidden>
       <div class="container">
         <div class="section-head center">
           <div>
@@ -287,7 +287,7 @@
     </section>
 
     <!-- METHODOLOGY -->
-    <section id="methodology" class="section method">
+    <section id="methodology" class="section method page-first" data-page="methodology" hidden>
       <div class="container">
         <div class="section-head"><div><p class="eyebrow">מתודולוגיה</p><h2>איך לקרוא את הנתונים</h2></div></div>
         <dl class="method-grid">
@@ -300,7 +300,7 @@
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="section contact">
+    <section id="contact" class="section contact page-first" data-page="contact" hidden>
       <div class="container contact-inner">
         <div class="contact-intro">
           <p class="eyebrow">ייעוץ אישי</p>

@@ -564,6 +564,59 @@
     });
   }
 
+  /* ---------- Page router (hash based: one page visible at a time) ---------- */
+  const PAGES = ['explorer', 'companies', 'guide', 'methodology', 'contact'];
+  const DEFAULT_PAGE = 'explorer';
+  let currentPage = null;
+
+  function pageFromHash() {
+    const h = decodeURIComponent(location.hash.replace('#', ''));
+    return PAGES.includes(h) ? h : null;
+  }
+
+  function showPage(page, { focus = true } = {}) {
+    const changed = page !== currentPage;
+    currentPage = page;
+    document.querySelectorAll('main [data-page]').forEach((el) => { el.hidden = el.dataset.page !== page; });
+    document.querySelectorAll('#main-nav a').forEach((a) => {
+      const on = a.getAttribute('href') === '#' + page;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    document.body.dataset.currentPage = page;
+    if (!changed) return;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (focus) {
+      // Move focus to the new page's main heading for keyboard and screen-reader users.
+      const h = document.querySelector(`[data-page="${page}"]:not([hidden]) :is(h1, h2)`);
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  }
+
+  function initRouter() {
+    // Clicks on links to the current page scroll within it instead of doing nothing.
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const target = a.getAttribute('href').slice(1);
+      if (!PAGES.includes(target)) return;
+      if (target === currentPage) {
+        e.preventDefault();
+        const el = a.dataset.scroll ? document.getElementById(a.dataset.scroll) : null;
+        if (el) el.scrollIntoView({ behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    window.addEventListener('hashchange', () => { const p = pageFromHash(); if (p) showPage(p); });
+    showPage(pageFromHash() || DEFAULT_PAGE, { focus: false });
+  }
+
+  /** Public: navigate to a page by name. */
+  function goToPage(page) {
+    if (!PAGES.includes(page)) return;
+    if (location.hash === '#' + page) showPage(page); else location.hash = page;
+  }
+  window.KlaroRouter = { goToPage };
+
   /* ---------- Back to top ---------- */
   function initToTop() {
     const btn = $('#to-top');
@@ -665,6 +718,7 @@
     $('#overlay').addEventListener('click', closeDrawer);
     initCompare();
     initInsights();
+    initRouter();
     initToTop();
     $('#drawer-body').addEventListener('click', onDrawerClick);
     $('#grouped-view').innerHTML = '<div class="loader" aria-label="טוען נתונים"></div>';
