@@ -51,6 +51,7 @@
     view: [],
     mode: 'grouped',
     insight: { mode: 'bars', metric: 'y12' },
+    groupSort: new Map(),
   };
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
@@ -213,8 +214,41 @@
   /* ---------- Grouped (by track) view ---------- */
   const GROUP_PREVIEW = 5;
 
-  function groupCardHtml(track, list) {
+  /* Per-card sorting (month / year / 3y / 5y) */
+  const G_SORT_COLS = [
+    { key: 'lastMonth', label: 'חודש', cls: 'hide-xs' },
+    { key: 'y12', label: 'שנה', cls: '' },
+    { key: 'y36', label: '3 שנים', cls: '' },
+    { key: 'y60', label: '5 שנים', cls: 'hide-xs' },
+  ];
+  const G_DEFAULT_SORT = { key: 'y12', dir: 'desc' };
+  const groupSortOf = (track) => state.groupSort.get(track) || G_DEFAULT_SORT;
+
+  function sortGroup(list, { key, dir }) {
+    const mul = dir === 'asc' ? 1 : -1;
+    return list.slice().sort((a, b) => {
+      const va = a[key], vb = b[key];
+      if (va === null && vb === null) return 0;
+      if (va === null) return 1; // missing values always last
+      if (vb === null) return -1;
+      return mul * (va - vb);
+    });
+  }
+
+  const SORT_ICON = '<svg class="sort-ico" viewBox="0 0 10 14" aria-hidden="true"><path class="up" d="M5 1.5L8.5 5.5h-7z"/><path class="down" d="M5 12.5L1.5 8.5h7z"/></svg>';
+
+  function sortHeader(track, col) {
+    const s = groupSortOf(track);
+    const active = s.key === col.key;
+    const ariaSort = active ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+    const next = active && s.dir === 'desc' ? 'מהנמוך לגבוה' : 'מהגבוה לנמוך';
+    return `<th scope="col" class="num ${col.cls}" aria-sort="${ariaSort}">
+      <button type="button" class="g-sort${active ? ' is-' + s.dir : ''}" data-gsort="${col.key}" data-track="${esc(track)}" aria-label="מיון לפי ${col.label}, ${next}">${col.label}${SORT_ICON}</button></th>`;
+  }
+
+  function groupCardHtml(track, rawList) {
     const avg = state.trackAvg.get(track) || {};
+    const list = sortGroup(rawList, groupSortOf(track));
     const limit = state.filters.track ? list.length : GROUP_PREVIEW;
     const top = list.slice(0, limit);
     const rows = top.map((f, i) => `<tr class="fund-row" data-id="${esc(f.id)}" tabindex="0">
@@ -233,7 +267,7 @@
         <span class="g-avg">ממוצע 12 ח׳: ${fmtPct(avg.y12)}</span>
       </header>
       <table class="g-table">
-        <thead><tr><th>#</th><th>מסלול</th><th class="num hide-xs">חודש</th><th class="num">שנה</th><th class="num">3 שנים</th><th class="num hide-xs">5 שנים</th></tr></thead>
+        <thead><tr><th scope="col">#</th><th scope="col">מסלול</th>${G_SORT_COLS.map((c) => sortHeader(track, c)).join('')}</tr></thead>
         <tbody>${rows}</tbody>
       </table>${more}
     </article>`;
@@ -253,6 +287,16 @@
 
   function onGroupedClick(e) {
     if (e.target.closest('[data-action="reset"]')) { $('#filters').reset(); return; }
+    const sortBtn = e.target.closest('[data-gsort]');
+    if (sortBtn) {
+      const track = sortBtn.dataset.track, key = sortBtn.dataset.gsort;
+      const cur = groupSortOf(track);
+      state.groupSort.set(track, { key, dir: cur.key === key && cur.dir === 'desc' ? 'asc' : 'desc' });
+      renderGrouped(state.view);
+      // keep keyboard focus on the same header after re-render
+      document.querySelector(`[data-gsort="${key}"][data-track="${CSS.escape(track)}"]`)?.focus();
+      return;
+    }
     const more = e.target.closest('.g-more');
     if (more) {
       $('#f-track').value = more.dataset.track;
@@ -633,6 +677,13 @@
       state.trackAvg = KlaroData.enrich(funds);
       initFilters();
       renderKpis();
+      // Share data and helpers with other modules (companies comparison).
+      window.Klaro = {
+        funds, asOf, trackAvg: state.trackAvg,
+        TRACK_ORDER, trackRank, trackLabel, companyLogo,
+        fmtPct, fmtDec, fmtMoney, ltr, NA, nf2, esc, openDetail,
+      };
+      document.dispatchEvent(new CustomEvent('klaro:data'));
       render();
     } catch (err) {
       showLoadError(err);

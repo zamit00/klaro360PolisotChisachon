@@ -49,6 +49,7 @@
       </button>
       <nav id="main-nav" class="main-nav" aria-label="ניווט ראשי">
         <a href="#explorer" class="is-active">השוואת מסלולים</a>
+        <a href="#companies">השוואת חברות</a>
         <a href="#guide">מדריך למוצר</a>
         <a href="#methodology">מתודולוגיה</a>
         <a href="#contact" class="btn btn-primary btn-sm">לייעוץ</a>
@@ -176,6 +177,54 @@
         </div><!-- /.views -->
         </div><!-- /.explorer-body -->
         <p class="table-note muted">תשואות נומינליות מצטברות לתקופה. “—” = אין נתון (למשל מסלול שטרם השלים את התקופה).</p>
+      </div>
+    </section>
+
+    <!-- COMPANIES -->
+    <section id="companies" class="section companies">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">השוואת חברות</p>
+            <h2>איך החברות משתוות זו לזו?</h2>
+            <p class="muted">השוו בין חברות הביטוח בתוך מסלול מסוים, או העמידו שתי חברות זו מול זו בכל המסלולים.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="סוג השוואה" id="co-tabs">
+            <button type="button" class="seg is-active" role="tab" aria-selected="true" aria-controls="co-panel-track" id="co-tab-track" data-tab="track">חברות במסלול</button>
+            <button type="button" class="seg" role="tab" aria-selected="false" aria-controls="co-panel-h2h" id="co-tab-h2h" data-tab="h2h">ראש בראש</button>
+          </div>
+        </div>
+
+        <!-- Companies within a track -->
+        <div class="co-panel" id="co-panel-track" role="tabpanel" aria-labelledby="co-tab-track">
+          <div class="co-controls">
+            <label class="field">
+              <span class="field-label">מסלול השקעה</span>
+              <select id="co-track"></select>
+            </label>
+            <fieldset class="co-companies">
+              <legend class="field-label">חברות להשוואה</legend>
+              <div class="co-chips" id="co-companies"></div>
+            </fieldset>
+          </div>
+          <div class="co-result" id="co-track-result" aria-live="polite"></div>
+        </div>
+
+        <!-- Head to head -->
+        <div class="co-panel" id="co-panel-h2h" role="tabpanel" aria-labelledby="co-tab-h2h" hidden>
+          <div class="co-controls co-h2h-controls">
+            <label class="field">
+              <span class="field-label">חברה א׳</span>
+              <select id="h2h-a"></select>
+            </label>
+            <span class="vs" aria-hidden="true">VS</span>
+            <label class="field">
+              <span class="field-label">חברה ב׳</span>
+              <select id="h2h-b"></select>
+            </label>
+          </div>
+          <div class="co-result" id="h2h-result" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 
@@ -433,5 +482,6 @@
   <script src="assets/js/charts.js"></script>
   <script src="assets/js/contact.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/companies.js"></script>
 </body>
 </html>
