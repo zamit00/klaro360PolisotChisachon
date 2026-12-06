@@ -112,7 +112,7 @@ python -m http.server 8000
 
 ## פריסה
 
-האתר נפרס ל-GitHub Pages באמצעות ה-workflow שבתיקייה `.github/workflows`. כל דחיפה לענף `main` מעדכנת את האתר החי.
+האתר מתפרסם ב-GitHub Pages ישירות מענף `main` (תיקיית השורש). כל דחיפה לענף מעדכנת את האתר החי תוך דקה-שתיים. אין צורך ב-workflow או בשלב build. הקובץ `.nojekyll` מורה ל-GitHub להגיש את הקבצים כפי שהם, בלי עיבוד Jekyll.
 
 ## הבהרה
 
