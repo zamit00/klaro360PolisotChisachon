@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/accessibility.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#explorer">דלג לטבלת המסלולים</a>
@@ -250,14 +251,117 @@
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="section cta">
-      <div class="container cta-inner">
-        <div>
+    <section id="contact" class="section contact">
+      <div class="container contact-inner">
+        <div class="contact-intro">
+          <p class="eyebrow">ייעוץ אישי</p>
           <h2>רוצים לבחור את המסלול הנכון?</h2>
-          <p>מומחי Klaro360 ישמחו לעזור לכם להבין את הנתונים ולהתאים מסלול לצרכים שלכם.</p>
+          <p class="contact-lead">השאירו פרטים ונחזור אליכם לשיחת ייעוץ. נעזור לכם להבין את הנתונים ולבחור מסלול שמתאים לטווח ההשקעה ולרמת הסיכון שלכם.</p>
+          <ul class="contact-points">
+            <li><span class="cp-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div><strong>ניתוח מבוסס נתונים</strong><span>השוואה בין כל מסלולי פוליסות החיסכון בשוק</span></div></li>
+            <li><span class="cp-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+              <div><strong>התאמה לפרופיל הסיכון</strong><span>מסלול שמתאים לגיל, למטרה ולטווח ההשקעה</span></div></li>
+            <li><span class="cp-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+              <div><strong>ללא עלות וללא התחייבות</strong><span>שיחת היכרות קצרה בזמן שנוח לכם</span></div></li>
+          </ul>
+          <a class="wa-direct" href="https://wa.me/972545287184" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.7-1.2c.2-.6.2-1 .2-1.2l-.4-.3z"/></svg>
+            מעדיפים לדבר עכשיו? כתבו לנו בוואטסאפ
+          </a>
         </div>
-        <!-- TODO: set the real contact link (email / WhatsApp / form) -->
-        <a class="btn btn-light" href="#contact">צרו קשר</a>
+
+        <div class="contact-card">
+          <form id="contact-form" class="contact-form" novalidate>
+            <div class="cf-head">
+              <h3>השארת פרטים</h3>
+              <p class="muted">שדות המסומנים ב-<span class="req">*</span> הם שדות חובה</p>
+            </div>
+
+            <div class="cf-grid">
+              <div class="cf-field">
+                <label for="cf-name">שם מלא <span class="req">*</span></label>
+                <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="60" aria-describedby="cf-name-err">
+                <p class="cf-error" id="cf-name-err" aria-live="polite"></p>
+              </div>
+              <div class="cf-field">
+                <label for="cf-phone">טלפון נייד <span class="req">*</span></label>
+                <input id="cf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required dir="ltr" placeholder="050-1234567" aria-describedby="cf-phone-err">
+                <p class="cf-error" id="cf-phone-err" aria-live="polite"></p>
+              </div>
+              <div class="cf-field cf-full">
+                <label for="cf-email">דוא״ל</label>
+                <input id="cf-email" name="email" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" aria-describedby="cf-email-err">
+                <p class="cf-error" id="cf-email-err" aria-live="polite"></p>
+              </div>
+              <div class="cf-field">
+                <label for="cf-topic">נושא הפנייה <span class="req">*</span></label>
+                <select id="cf-topic" name="topic" required aria-describedby="cf-topic-err">
+                  <option value="">בחרו נושא</option>
+                  <option>פתיחת פוליסת חיסכון חדשה</option>
+                  <option>בחירת מסלול השקעה</option>
+                  <option>בדיקת פוליסה קיימת</option>
+                  <option>העברת מסלול או חברה</option>
+                  <option>חיסכון לילדים</option>
+                  <option>אחר</option>
+                </select>
+                <p class="cf-error" id="cf-topic-err" aria-live="polite"></p>
+              </div>
+              <div class="cf-field">
+                <label for="cf-amount">היקף חיסכון משוער</label>
+                <select id="cf-amount" name="amount">
+                  <option value="">לא חובה</option>
+                  <option>עד 50,000 ₪</option>
+                  <option>50,000–200,000 ₪</option>
+                  <option>200,000–500,000 ₪</option>
+                  <option>500,000–1,000,000 ₪</option>
+                  <option>מעל 1,000,000 ₪</option>
+                </select>
+              </div>
+              <fieldset class="cf-field cf-full cf-time">
+                <legend>מועד נוח לשיחה</legend>
+                <div class="cf-chips">
+                  <label><input type="radio" name="time" value="בוקר" checked><span>בוקר</span></label>
+                  <label><input type="radio" name="time" value="צהריים"><span>צהריים</span></label>
+                  <label><input type="radio" name="time" value="ערב"><span>ערב</span></label>
+                </div>
+              </fieldset>
+              <div class="cf-field cf-full">
+                <label for="cf-message">הודעה</label>
+                <textarea id="cf-message" name="message" rows="4" maxlength="800" placeholder="ספרו לנו בקצרה במה נוכל לעזור"></textarea>
+                <p class="cf-counter muted" id="cf-counter" aria-live="polite">0/800</p>
+              </div>
+              <div class="cf-field cf-full">
+                <label class="cf-consent">
+                  <input id="cf-consent" name="consent" type="checkbox" required aria-describedby="cf-consent-err">
+                  <span>אני מאשר/ת ש-Klaro360 תיצור עמי קשר בנוגע לפנייה זו. <span class="req">*</span></span>
+                </label>
+                <p class="cf-error" id="cf-consent-err" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary cf-submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7-8-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              שליחת פרטים
+            </button>
+            <p class="cf-note muted">השליחה תפתח את וואטסאפ עם ההודעה מוכנה, ונותר רק ללחוץ "שלח". הפרטים משמשים רק לחזרה אליכם.</p>
+          </form>
+
+          <div class="cf-success" id="cf-success" hidden tabindex="-1">
+            <div class="cf-success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>תודה, <span id="cf-success-name"></span>!</h3>
+            <p>ההודעה נפתחה בוואטסאפ. כדי שהפנייה תגיע אלינו, לחצו שם על <strong>שלח</strong>.</p>
+            <div class="cf-success-actions">
+              <a class="btn btn-primary" id="cf-wa-again" href="#" target="_blank" rel="noopener">לא נפתח? פתחו שוב את וואטסאפ</a>
+              <button type="button" class="btn btn-ghost" id="cf-new">פנייה חדשה</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -271,10 +375,41 @@
       <div class="footer-legal">
         <p>מקור הנתונים: רשות שוק ההון, ביטוח וחיסכון – מערכת ביטוח-נט. נתונים נכונים ל-<span id="footer-asof">—</span>.</p>
         <p>המידע באתר הוא כללי בלבד, אינו מהווה ייעוץ השקעות או שיווק השקעות, ואינו תחליף לייעוץ המותאם לנתונים ולצרכים של כל אדם. תשואות עבר אינן מעידות על תשואות עתידיות.</p>
-        <p class="muted">© <span id="year"></span> Klaro360. כל הזכויות שמורות.</p>
+        <p class="muted">© <span id="year"></span> Klaro360. כל הזכויות שמורות. · <a href="#" data-open-statement class="footer-link">הצהרת נגישות</a></p>
       </div>
     </div>
   </footer>
+
+  <!-- Accessibility statement -->
+  <dialog class="statement" id="a11y-statement" aria-labelledby="statement-title">
+    <div class="statement-inner">
+      <div class="a11y-head">
+        <h2 id="statement-title">הצהרת נגישות</h2>
+        <button type="button" class="a11y-close" data-close-statement aria-label="סגירה">×</button>
+      </div>
+      <div class="statement-body">
+        <p>Klaro360 רואה חשיבות רבה במתן שירות שוויוני ונגיש לכלל הגולשים, ובכלל זה לאנשים עם מוגבלות. האתר נבנה במטרה לעמוד בהנחיות תקן ישראלי 5568 ובהנחיות WCAG 2.1 ברמה AA.</p>
+        <h3>התאמות שבוצעו באתר</h3>
+        <ul>
+          <li>תמיכה מלאה בניווט באמצעות מקלדת, כולל דילוג לתוכן הראשי וסימון פוקוס ברור.</li>
+          <li>מבנה כותרות היררכי, תיאורים חלופיים לתמונות ותוויות לכל שדות הטפסים.</li>
+          <li>תצוגה מותאמת לכל גודל מסך, מנייד ועד מחשב, ללא גלילה אופקית.</li>
+          <li>תמיכה בהגדרת "הפחתת תנועה" של מערכת ההפעלה.</li>
+          <li>תפריט נגישות (הכפתור בפינת המסך) הכולל: הגדלת טקסט, ניגודיות גבוהה והפוכה, גווני אפור, הדגשת קישורים וכותרות, גופן קריא, ריווח טקסט, סמן גדול, עצירת אנימציות והדגשת פוקוס. ההגדרות נשמרות לביקורים הבאים.</li>
+        </ul>
+        <h3>מגבלות ידועות</h3>
+        <p>הגרפים באתר מלווים בנתונים מלאים בטבלאות. ייתכן שחלק מהרכיבים הגרפיים אינם נגישים במלואם לקוראי מסך; אותו מידע זמין בטבלה.</p>
+        <h3>נתקלתם בבעיה?</h3>
+        <p>אם נתקלתם ברכיב שאינו נגיש, נשמח שתעדכנו אותנו דרך <a href="#contact" data-close-statement>טופס יצירת הקשר</a>, ונפעל לתקן בהקדם.</p>
+        <p class="muted">עדכון אחרון: דצמבר 2026</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Back to top -->
+  <button type="button" class="to-top" id="to-top" aria-label="חזרה לראש הדף" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
 
   <!-- Compare tray -->
   <div class="compare-tray" id="compare-tray" hidden>
@@ -296,6 +431,7 @@
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/charts.js"></script>
+  <script src="assets/js/contact.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>

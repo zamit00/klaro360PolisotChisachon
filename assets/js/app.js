@@ -502,7 +502,40 @@
           ${splitBar('סחירות', 'סחיר ונזיל', f.tradablePct, 'לא סחיר', f.nonTradablePct)}
         </div>
       </section>
+      <section class="panel advice-panel">
+        <div><h3>מתלבטים לגבי המסלול?</h3><p class="muted">קבלו ייעוץ אישי ללא התחייבות.</p></div>
+        <button type="button" class="btn btn-primary" data-advice="${esc(f.id)}">לייעוץ על מסלול זה</button>
+      </section>
       <p class="table-note muted">נתונים נכונים ל${fmtAsOf(state.asOf)}. תשואות עבר אינן מעידות על תשואות עתידיות.</p>`;
+  }
+
+  function onDrawerClick(e) {
+    const b = e.target.closest('[data-advice]');
+    if (!b || !window.KlaroContact) return;
+    const f = state.byId.get(b.dataset.advice);
+    closeDrawer();
+    window.KlaroContact.prefill({
+      topic: 'בחירת מסלול השקעה',
+      message: `אשמח לייעוץ לגבי המסלול: ${f.name} (קופה ${f.id}).`,
+    });
+  }
+
+  /* ---------- Back to top ---------- */
+  function initToTop() {
+    const btn = $('#to-top');
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const nearBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 400;
+      btn.hidden = !(y > 800 || (nearBottom && y > 300));
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      document.querySelector('.brand')?.focus({ preventScroll: true });
+    });
+    update();
   }
 
   function openDetail(id, opener) {
@@ -588,6 +621,8 @@
     $('#overlay').addEventListener('click', closeDrawer);
     initCompare();
     initInsights();
+    initToTop();
+    $('#drawer-body').addEventListener('click', onDrawerClick);
     $('#grouped-view').innerHTML = '<div class="loader" aria-label="טוען נתונים"></div>';
 
     try {
