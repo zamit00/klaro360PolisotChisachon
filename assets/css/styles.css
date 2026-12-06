@@ -1290,3 +1290,39 @@ body[data-current-page="calculator"] .site-header { background: rgba(94, 6, 24, 
 body[data-current-page="calculator"] .main-nav .btn-primary { background: #fff; color: var(--h-red, #BA0C2F); }
 html.a11y-contrast .calc-fv { color: #FFEB3B !important; }
 .calc-chart svg.is-compact .ct { font-size: 15px; }
+
+/* Calculator page — BEST INVEST FAQ */
+.calc-faq { grid-column: 1 / -1; background: #fff; border: 1px solid var(--h-line); border-radius: var(--r-lg); padding: var(--s-4) var(--s-3); min-width: 0; }
+@media (min-width: 768px) { .calc-faq { padding: var(--s-5); } }
+.calc-faq-head { margin-block-end: var(--s-3); }
+.calc-faq .calc-eyebrow { color: var(--h-red); }
+.calc-faq h3 { font-size: var(--fs-xl, 1.4rem); color: var(--h-ink); margin: 0; }
+.faq-list { display: grid; gap: var(--s-2); }
+@media (min-width: 1024px) { .faq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.faq-item { border: 1.5px solid var(--h-line); border-radius: var(--r-md); background: #fff; transition: border-color .15s, box-shadow .15s; min-width: 0; }
+.faq-item:hover { border-color: #D2BFC4; }
+.faq-item[open] { border-color: var(--h-red); box-shadow: 0 8px 24px -16px rgba(94, 6, 24, .45); }
+.faq-item summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  min-height: 52px; padding: var(--s-2) var(--s-3); font-weight: 700; font-size: var(--fs-md); color: var(--h-ink); border-radius: var(--r-md);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--h-red-50);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23BA0C2F' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; transition: transform .2s;
+}
+.faq-item[open] summary { color: var(--h-red-700); }
+.faq-item[open] summary::after { transform: rotate(180deg); background-color: var(--h-red-100); }
+.faq-item summary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(186, 12, 47, .25); }
+.faq-a { padding: 0 var(--s-3) var(--s-3); color: #4A4C50; font-size: var(--fs-sm); line-height: 1.75; }
+.faq-a p { margin: 0; }
+.faq-a p + p { margin-block-start: var(--s-2); }
+.faq-a a { color: var(--h-red); font-weight: 600; }
+.calc-faq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); margin-block-start: var(--s-4); padding-block-start: var(--s-3); border-block-start: 1px solid var(--h-line); font-size: var(--fs-xs); color: var(--h-grey); }
+.calc-faq-foot p { margin: 0; }
+.calc-faq-foot a { color: var(--h-red); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
+.calc-faq-foot a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .faq-item summary::after { transition: none; } }
+.faq-a ul { margin: var(--s-1) 0 0; padding-inline-start: var(--s-4); display: grid; gap: 2px; }
+.faq-a ul + p { margin-block-start: var(--s-2); }
