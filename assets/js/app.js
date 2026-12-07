@@ -565,7 +565,7 @@
   }
 
   /* ---------- Page router (hash based: one page visible at a time) ---------- */
-  const PAGES = ['home', 'explorer', 'companies', 'policy', 'calculator', 'tools', 'stars', 'faq', 'guide', 'methodology', 'contact'];
+  const PAGES = ['home', 'explorer', 'companies', 'policy', 'calculator', 'tools', 'checkup', 'stars', 'faq', 'guide', 'methodology', 'contact'];
   const DEFAULT_PAGE = 'home';
   let currentPage = null;
 

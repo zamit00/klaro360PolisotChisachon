@@ -54,6 +54,7 @@
         <a href="#stars" class="nav-stars"><span class="nav-stars-ic" aria-hidden="true">✦</span>הכוכבים שלנו</a>
         <a href="#calculator">מחשבון תשואות</a>
         <a href="#tools">מחשבונים</a>
+        <a href="#checkup">ניתוח מסלקה</a>
         <a href="#faq">שאלות ותשובות</a>
         <a href="#guide">מדריך למוצר</a>
         <a href="#methodology">מתודולוגיה</a>
@@ -584,6 +585,92 @@
       <p class="container tl-disclaimer">המחשבונים מיועדים להמחשה בלבד, ומבוססים על הנתונים שהוזנו ועל הנחה של תשואה וריבית קבועות. הם לא מהווים ייעוץ השקעות, ייעוץ פנסיוני או הצעה לקבלת אשראי. התוצאות לפני מס.</p>
     </section>
 
+    <!-- CLEARING-HOUSE CHECKUP — upload the pension clearing-house XML files and analyse them in the browser (checkup.js) -->
+    <section id="checkup" class="ck page-first" data-page="checkup" aria-labelledby="checkup-title" hidden>
+      <div class="ck-stage">
+        <div class="container ck-top">
+          <div class="ck-top-copy">
+            <p class="ck-eyebrow">ניתוח מסלקה פנסיונית</p>
+            <h2 id="checkup-title">צילום רנטגן לכל החיסכון שלכם</h2>
+            <p class="ck-intro">מעלים את קובצי המסלקה ומקבלים תמונה מלאה: כמה נצבר ואיפה, האם המסלולים מתאימים לרמת הסיכון שלכם, ואיך דמי הניהול והתשואות שלכם עומדים מול השוק.</p>
+          </div>
+          <aside class="ck-privacy" aria-label="פרטיות">
+            <span class="ck-privacy-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" class="fill"/></svg></span>
+            <p><b>הקבצים לא יוצאים מהמחשב שלכם</b><span>הניתוח מתבצע בדפדפן בלבד. שום מידע לא נשלח לשרת ולא נשמר, וסגירת הדף מוחקת הכול.</span></p>
+          </aside>
+        </div>
+      </div>
+
+      <div class="container ck-body">
+        <!-- Upload -->
+        <div id="ck-upload" class="ck-upload">
+          <div class="ck-upload-main">
+            <div class="ck-drop" id="ck-drop" tabindex="0" role="group" aria-labelledby="ck-drop-title" aria-describedby="ck-drop-hint">
+              <span class="ck-drop-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg></span>
+              <p class="ck-drop-title" id="ck-drop-title">גררו לכאן את קובצי ה-XML מהמסלקה</p>
+              <p class="ck-drop-hint" id="ck-drop-hint">אפשר לבחור כמה קבצים יחד: קובץ לכל גוף מנהל</p>
+              <button type="button" class="ck-btn ck-btn-ghost" id="ck-pick">בחירת קבצים</button>
+              <input type="file" id="ck-input" accept=".xml,text/xml,application/xml" multiple hidden>
+            </div>
+            <ul id="ck-files" class="ck-file-list" aria-label="קבצים שנבחרו" hidden></ul>
+            <div class="ck-upload-actions">
+              <button type="button" class="ck-btn" id="ck-run" disabled>ניתוח התיק <span id="ck-run-count"></span> ←</button>
+              <button type="button" class="ck-link" id="ck-demo">אין לכם קבצים? נסו עם תיק לדוגמה</button>
+            </div>
+            <p id="ck-status" class="ck-status" role="status" aria-live="polite"></p>
+            <div id="ck-problems"></div>
+          </div>
+
+          <div class="ck-upload-side">
+            <h3>מה תקבלו?</h3>
+            <ol class="ck-gets">
+              <li><b>תמונת מצב</b><span>כל החשבונות, הצבירה, הצפי לפרישה ויתרות הפיצויים</span></li>
+              <li><b>פרופיל סיכון</b><span>בחירה ישירה או שאלון קצר של 6 שאלות</span></li>
+              <li><b>ניתוח כל מסלול</b><span>התאמת סיכון, דמי ניהול ותשואות מול ממוצע השוק</span></li>
+              <li><b>פערים והמלצות</b><span>מה כדאי לבדוק, וכמה אפשר לחסוך בדמי ניהול</span></li>
+            </ol>
+            <details class="ck-how">
+              <summary>איך מקבלים את קובצי המסלקה?</summary>
+              <ol>
+                <li>נכנסים ל<a href="https://www.swiftness.co.il/" target="_blank" rel="noopener noreferrer">אתר המסלקה הפנסיונית</a> או פונים לבעל רישיון שיבקש עבורכם את המידע.</li>
+                <li>מקבלים קובץ ZIP עם קובצי XML, קובץ לכל גוף מנהל.</li>
+                <li>פותחים את ה-ZIP ומעלים לכאן את כל קובצי ה-XML.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="ck-results" class="ck-results" hidden>
+          <div class="ck-headbar">
+            <div class="ck-person" id="ck-person"></div>
+            <div class="ck-bar-titles">
+              <h2 class="ck-results-title" id="ck-results-title" tabindex="-1">תוצאות הניתוח</h2>
+              <p id="ck-results-sub"></p>
+            </div>
+            <div class="ck-bar-actions">
+              <button type="button" class="ck-btn ck-btn-sm ck-btn-ghost" id="ck-print">הדפסה / PDF</button>
+              <button type="button" class="ck-btn ck-btn-sm ck-btn-danger" id="ck-clear">מחיקת הנתונים</button>
+            </div>
+          </div>
+          <div id="ck-notice"></div>
+
+          <div class="ck-steps" id="ck-steps" role="tablist" aria-label="שלבי הניתוח">
+            <button type="button" role="tab" class="ck-step" id="ck-tab-overview" data-step="overview" aria-controls="ck-panel-overview" aria-selected="true"><span class="ck-step-n">1</span><span><b>תמונת מצב</b><small>צבירה וחשבונות</small></span></button>
+            <button type="button" role="tab" class="ck-step" id="ck-tab-risk" data-step="risk" aria-controls="ck-panel-risk" aria-selected="false" tabindex="-1"><span class="ck-step-n">2</span><span><b>פרופיל סיכון</b><small>בחירה או שאלון</small></span></button>
+            <button type="button" role="tab" class="ck-step" id="ck-tab-tracks" data-step="tracks" aria-controls="ck-panel-tracks" aria-selected="false" tabindex="-1"><span class="ck-step-n">3</span><span><b>ניתוח מסלולים</b><small>סיכון, דמי ניהול, תשואות</small></span></button>
+            <button type="button" role="tab" class="ck-step" id="ck-tab-gaps" data-step="gaps" aria-controls="ck-panel-gaps" aria-selected="false" tabindex="-1"><span class="ck-step-n">4</span><span><b>פערים והמלצות</b><small>מה כדאי לבדוק</small></span></button>
+          </div>
+
+          <div class="ck-panel" id="ck-panel-overview" role="tabpanel" aria-labelledby="ck-tab-overview"></div>
+          <div class="ck-panel" id="ck-panel-risk" role="tabpanel" aria-labelledby="ck-tab-risk" hidden></div>
+          <div class="ck-panel" id="ck-panel-tracks" role="tabpanel" aria-labelledby="ck-tab-tracks" hidden></div>
+          <div class="ck-panel" id="ck-panel-gaps" role="tabpanel" aria-labelledby="ck-tab-gaps" hidden></div>
+        </div>
+      </div>
+      <div class="ck-tip" id="ck-tip" role="tooltip" hidden></div>
+    </section>
+
     <!-- OUR STARS — "Breakout Index": the policies that broke away from the market average (stars.js) -->
     <section id="stars" class="stars page-first" data-page="stars" aria-labelledby="stars-title" hidden>
       <div class="st-sky" aria-hidden="true"></div>
@@ -1019,6 +1106,7 @@
                   <option>פתיחת פוליסת חיסכון חדשה</option>
                   <option>בחירת מסלול השקעה</option>
                   <option>בדיקת פוליסה קיימת</option>
+                  <option>ניתוח תיק פנסיוני (מסלקה)</option>
                   <option>העברת מסלול או חברה</option>
                   <option>חיסכון לילדים</option>
                   <option>אחר</option>
@@ -1153,6 +1241,11 @@
   <script src="assets/js/calculator.js"></script>
   <script src="assets/js/tools.js"></script>
   <script src="assets/js/stars.js"></script>
+  <script src="assets/js/mislaka-parser.js"></script>
+  <script src="assets/js/mislaka-analysis.js"></script>
+  <script src="assets/js/mislaka-demo.js"></script>
+  <script src="assets/js/risk-quiz.js"></script>
+  <script src="assets/js/checkup.js"></script>
   <script src="assets/js/policy.js"></script>
   <script src="assets/js/home.js"></script>
 </body>
